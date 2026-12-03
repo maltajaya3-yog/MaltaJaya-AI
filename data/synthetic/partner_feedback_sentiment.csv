@@ -1,0 +1,179 @@
+feedback_id,is_synthetic_data,feedback_text,label_name,label
+FDB-SYN-020,True,"Pelayanan admin cepat dan ramah, Patung Keluarga Kudus sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-046,True,"Pengiriman pesanan paroki ke Jakarta tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-141,True,"Finishing warna Patung Keluarga Kudus pada kiriman ke Flores belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-031,True,"Kiriman Patung Santo Yosef 40 cm tujuan Pontianak sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-068,True,"Salib dan Patung Malaikat Pelindung buatannya rapi serta kokoh, pengurus paroki di Surabaya memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-017,True,"Terima kasih Maltajaya, kiriman minggu ini Salib Altar Fiberglass diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-120,True,Sudah dua hari konfirmasi soal selisih jumlah 10 unit Patung Pieta 35 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-175,True,"Admin menjawab dengan sopan, namun masalah patung pecah dari kiriman bulan lalu belum diganti sampai sekarang",negatif_keluhan,1
+FDB-SYN-110,True,Pesanan 2 peti tujuan Jakarta sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-142,True,"Komplain kiriman ke Pontianak, ada Patung Hati Kudus Yesus yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-025,True,"Terima kasih Maltajaya, kiriman minggu ini Patung Santo Yosef 40 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-151,True,"Lapor kendala barang rusak di Semarang, dua unit Patung Pieta 35 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-042,True,"Salib dan Patung Hati Kudus Yesus buatannya rapi serta kokoh, pengurus paroki di Medan memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-119,True,"Lapor kendala barang rusak di Makassar, dua unit Salib Dinding Kayu 50 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-016,True,"Kiriman Patung Pieta 35 cm tujuan Bandung sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-112,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Patung Bunda Maria 60 cm pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-114,True,Sudah dua hari konfirmasi soal selisih jumlah 10 unit Salib Dinding Kayu 50 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-083,True,"Salib dan Patung Pieta 35 cm buatannya rapi serta kokoh, pengurus paroki di Medan memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-010,True,"Kualitas finishing rias wajah Patung Malaikat Pelindung bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-115,True,"Finishing warna Patung Malaikat Pelindung pada kiriman ke Flores belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-019,True,"Pengiriman satu partai ke Surabaya tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-067,True,"sdh diterima lengkap 15 pcs Salib Dinding Kayu 50 cm di Semarang, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-061,True,"sdh diterima lengkap kiriman minggu ini Patung Santo Yosef 40 cm di Jakarta, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-170,True,"Ekspedisi sempat mundur sehari karena macet, namun seluruh salib kayu tiba utuh dan hasilnya memuaskan",positif_apresiasi,0
+FDB-SYN-172,True,"Awalnya ragu kirim patung besar ke luar pulau, ternyata packing kayunya sangat kuat dan aman",positif_apresiasi,0
+FDB-SYN-165,True,Pesanan 15 pcs tujuan Medan sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-118,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Patung Hati Kudus Yesus pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-066,True,"Pengiriman kiriman minggu ini ke Semarang tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-091,True,"sdh diterima lengkap satu partai Patung Keluarga Kudus di Semarang, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-056,True,"Respon konfirmasi stok sangat membantu, paket Patung Keluarga Kudus tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-030,True,"Respon konfirmasi stok sangat membantu, paket Patung Santo Yosef 40 cm tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-129,True,"Komplain kiriman ke Makassar, ada Patung Bunda Maria 60 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-146,True,Sudah dua hari konfirmasi soal selisih jumlah 2 peti Patung Keluarga Kudus tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-032,True,"Terima kasih Maltajaya, satu partai Patung Keluarga Kudus diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-013,True,"sdh diterima lengkap 10 unit Patung Malaikat Pelindung di Flores, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-043,True,"Respon konfirmasi stok sangat membantu, paket Patung Hati Kudus Yesus tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-159,True,"Mohon ditindaklanjuti Pak, cat pada Salib Dinding Kayu 50 cm mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-138,True,"Isi paket kurang sesuai nota, kami pesan Patung Pieta 35 cm tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-099,True,"Finishing warna Patung Santo Yosef 40 cm pada kiriman ke Jakarta belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-160,True,Pesanan satu partai tujuan Flores sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-039,True,"Pengiriman satu partai ke Flores tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-109,True,"Mohon ditindaklanjuti Pak, cat pada Patung Pieta 35 cm mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-086,True,"Pengiriman 10 unit ke Flores tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-069,True,"Kiriman Patung Santo Yosef 40 cm tujuan Jakarta sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-144,True,"Isi paket kurang sesuai nota, kami pesan Salib Dinding Kayu 50 cm tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-003,True,"Pengiriman 10 unit ke Makassar tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-101,True,"Mohon ditindaklanjuti Pak, cat pada Patung Bunda Maria 60 cm mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-123,True,"Mohon ditindaklanjuti Pak, cat pada Patung Keluarga Kudus mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-155,True,"Lapor kendala barang rusak di Flores, dua unit Patung Malaikat Pelindung patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-052,True,"Kualitas finishing rias wajah Patung Bunda Maria 60 cm bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-077,True,"sdh diterima lengkap 2 peti Patung Santo Yosef 40 cm di Flores, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-057,True,"Kiriman Patung Hati Kudus Yesus tujuan Makassar sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-027,True,"Pelayanan admin cepat dan ramah, Patung Santo Yosef 40 cm sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-154,True,Pesanan pesanan paroki tujuan Surabaya sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-139,True,"Lapor kendala barang rusak di Surabaya, dua unit Patung Pieta 35 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-105,True,"Lapor kendala barang rusak di Semarang, dua unit Patung Bunda Maria 60 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-079,True,"Kiriman Patung Pieta 35 cm tujuan Semarang sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-037,True,"Kiriman Patung Keluarga Kudus tujuan Semarang sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-094,True,Pesanan satu partai tujuan Surabaya sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-023,True,"Respon konfirmasi stok sangat membantu, paket Patung Pieta 35 cm tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-147,True,"Finishing warna Patung Santo Yosef 40 cm pada kiriman ke Medan belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-098,True,Sudah dua hari konfirmasi soal selisih jumlah kiriman minggu ini Patung Bunda Maria 60 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-070,True,"Terima kasih Maltajaya, 2 peti Patung Keluarga Kudus diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-168,True,"Finishing warna Patung Malaikat Pelindung pada kiriman ke Bandung belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-012,True,"Pelayanan admin cepat dan ramah, Salib Dinding Kayu 50 cm sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-007,True,"Respon konfirmasi stok sangat membantu, paket Patung Malaikat Pelindung tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-028,True,"sdh diterima lengkap 2 peti Salib Altar Fiberglass di Makassar, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-145,True,"Lapor kendala barang rusak di Surabaya, dua unit Salib Altar Fiberglass patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-005,True,"sdh diterima lengkap kiriman minggu ini Salib Altar Fiberglass di Flores, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-033,True,"Pengiriman kiriman minggu ini ke Surabaya tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-096,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Patung Malaikat Pelindung pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-171,True,"Harga lumayan bersaing untuk kualitas fiberglass sehalus ini, toko kami puas berlangganan",positif_apresiasi,0
+FDB-SYN-076,True,"Pengiriman 2 peti ke Surabaya tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-011,True,"Pengiriman 2 peti ke Semarang tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-148,True,"Komplain kiriman ke Flores, ada Salib Altar Fiberglass yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-124,True,Pesanan 2 peti tujuan Makassar sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-001,True,"Terima kasih Maltajaya, satu partai Patung Bunda Maria 60 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-143,True,Pesanan 10 unit tujuan Semarang sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-127,True,Sudah dua hari konfirmasi soal selisih jumlah 15 pcs Patung Malaikat Pelindung tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-065,True,"Kualitas finishing rias wajah Patung Pieta 35 cm bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-045,True,"Terima kasih Maltajaya, 2 peti Patung Pieta 35 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-097,True,"Lapor kendala barang rusak di Jakarta, dua unit Patung Santo Yosef 40 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-029,True,"Salib dan Patung Hati Kudus Yesus buatannya rapi serta kokoh, pengurus paroki di Flores memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-041,True,"sdh diterima lengkap kiriman minggu ini Patung Bunda Maria 60 cm di Medan, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-128,True,"Finishing warna Salib Altar Fiberglass pada kiriman ke Flores belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-026,True,"Pengiriman pesanan paroki ke Makassar tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-024,True,"Kiriman Patung Santo Yosef 40 cm tujuan Flores sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-133,True,"Lapor kendala barang rusak di Medan, dua unit Patung Malaikat Pelindung patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-082,True,"sdh diterima lengkap 2 peti Patung Hati Kudus Yesus di Flores, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-080,True,"Terima kasih Maltajaya, kiriman minggu ini Salib Dinding Kayu 50 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-085,True,"Terima kasih Maltajaya, 10 unit Patung Bunda Maria 60 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-040,True,"Pelayanan admin cepat dan ramah, Salib Altar Fiberglass sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-102,True,Pesanan 2 peti tujuan Pontianak sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-087,True,"sdh diterima lengkap 10 unit Patung Pieta 35 cm di Semarang, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-121,True,"Finishing warna Patung Pieta 35 cm pada kiriman ke Pontianak belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-174,True,"Barang memang sudah sampai kemarin sore, sayangnya tiga salib kayu gores dalam dan catnya pudar",negatif_keluhan,1
+FDB-SYN-163,True,"Finishing warna Patung Bunda Maria 60 cm pada kiriman ke Semarang belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-048,True,"sdh diterima lengkap satu partai Patung Keluarga Kudus di Medan, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-095,True,"Isi paket kurang sesuai nota, kami pesan Patung Santo Yosef 40 cm tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-136,True,"Komplain kiriman ke Pontianak, ada Salib Altar Fiberglass yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-167,True,"Lapor kendala barang rusak di Jakarta, dua unit Patung Keluarga Kudus patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-062,True,"Salib dan Patung Pieta 35 cm buatannya rapi serta kokoh, pengurus paroki di Jakarta memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-074,True,"Terima kasih Maltajaya, 15 pcs Patung Pieta 35 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-034,True,"Pelayanan admin cepat dan ramah, Patung Malaikat Pelindung sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-126,True,"Lapor kendala barang rusak di Pontianak, dua unit Patung Keluarga Kudus patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-134,True,Sudah dua hari konfirmasi soal selisih jumlah 15 pcs Patung Santo Yosef 40 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-140,True,Sudah dua hari konfirmasi soal selisih jumlah 2 peti Salib Dinding Kayu 50 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-063,True,"Kiriman Patung Santo Yosef 40 cm tujuan Makassar sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-177,True,"Pengiriman cepat sih, cuma bagian dasar patung miring sehingga tidak bisa berdiri tegak di altar",negatif_keluhan,1
+FDB-SYN-113,True,"Lapor kendala barang rusak di Makassar, dua unit Patung Pieta 35 cm patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-116,True,"Komplain kiriman ke Surabaya, ada Salib Altar Fiberglass yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-106,True,Sudah dua hari konfirmasi soal selisih jumlah kiriman minggu ini Patung Hati Kudus Yesus tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-054,True,"sdh diterima lengkap 15 pcs Patung Pieta 35 cm di Semarang, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-006,True,"Salib dan Patung Malaikat Pelindung buatannya rapi serta kokoh, pengurus paroki di Medan memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-161,True,"Lapor kendala barang rusak di Bandung, dua unit Patung Malaikat Pelindung patah bagian ujung dan pelanggan komplain",negatif_keluhan,1
+FDB-SYN-004,True,"Pelayanan admin cepat dan ramah, Patung Bunda Maria 60 cm sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-166,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Patung Santo Yosef 40 cm pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-050,True,"Kiriman Patung Malaikat Pelindung tujuan Jakarta sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-036,True,"Respon konfirmasi stok sangat membantu, paket Salib Dinding Kayu 50 cm tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-081,True,"Pengiriman pesanan paroki ke Medan tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-078,True,"Salib dan Patung Bunda Maria 60 cm buatannya rapi serta kokoh, pengurus paroki di Jakarta memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-035,True,"sdh diterima lengkap 10 unit Patung Santo Yosef 40 cm di Makassar, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-047,True,"Pelayanan admin cepat dan ramah, Patung Hati Kudus Yesus sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-008,True,"Kiriman Patung Hati Kudus Yesus tujuan Semarang sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-125,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Patung Pieta 35 cm pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-044,True,"Kiriman Patung Keluarga Kudus tujuan Jakarta sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-071,True,"Kualitas finishing rias wajah Salib Altar Fiberglass bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-137,True,Pesanan 10 unit tujuan Jakarta sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-111,True,"Isi paket kurang sesuai nota, kami pesan Patung Bunda Maria 60 cm tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-092,True,"Kiriman Patung Pieta 35 cm tujuan Surabaya sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-084,True,"Kiriman Patung Bunda Maria 60 cm tujuan Makassar sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-157,True,"Finishing warna Patung Hati Kudus Yesus pada kiriman ke Flores belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-162,True,Sudah dua hari konfirmasi soal selisih jumlah 10 unit Salib Altar Fiberglass tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-090,True,"Terima kasih Maltajaya, 10 unit Patung Pieta 35 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-009,True,"Terima kasih Maltajaya, 15 pcs Patung Malaikat Pelindung diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-014,True,"Salib dan Salib Altar Fiberglass buatannya rapi serta kokoh, pengurus paroki di Semarang memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-060,True,"Pelayanan admin cepat dan ramah, Patung Pieta 35 cm sesuai ukuran pesanan dan langsung laku di toko",positif_apresiasi,0
+FDB-SYN-153,True,"Komplain kiriman ke Surabaya, ada Patung Bunda Maria 60 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-132,True,"Isi paket kurang sesuai nota, kami pesan Patung Hati Kudus Yesus tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-018,True,"Kualitas finishing rias wajah Patung Keluarga Kudus bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-073,True,"Salib dan Patung Keluarga Kudus buatannya rapi serta kokoh, pengurus paroki di Makassar memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-156,True,Sudah dua hari konfirmasi soal selisih jumlah pesanan paroki Patung Pieta 35 cm tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-135,True,"Finishing warna Patung Pieta 35 cm pada kiriman ke Bandung belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-149,True,Pesanan pesanan paroki tujuan Makassar sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-164,True,"Komplain kiriman ke Semarang, ada Patung Santo Yosef 40 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-064,True,"Terima kasih Maltajaya, 15 pcs Patung Bunda Maria 60 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-055,True,"Salib dan Salib Altar Fiberglass buatannya rapi serta kokoh, pengurus paroki di Bandung memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-108,True,"Komplain kiriman ke Bandung, ada Salib Dinding Kayu 50 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-051,True,"Terima kasih Maltajaya, 2 peti Patung Hati Kudus Yesus diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-176,True,"Jumlah unit pas sesuai pesanan, tetapi ukuran tinggi patung tidak sesuai spesifikasi yang dijanjikan",negatif_keluhan,1
+FDB-SYN-059,True,"Pengiriman 15 pcs ke Pontianak tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-049,True,"Salib dan Patung Malaikat Pelindung buatannya rapi serta kokoh, pengurus paroki di Pontianak memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-089,True,"Kiriman Patung Malaikat Pelindung tujuan Bandung sudah sampai dengan aman, peti kayu rapi dan halus catnya",positif_apresiasi,0
+FDB-SYN-022,True,"Salib dan Patung Pieta 35 cm buatannya rapi serta kokoh, pengurus paroki di Bandung memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-058,True,"Terima kasih Maltajaya, pesanan paroki Salib Dinding Kayu 50 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-173,True,"Peti luar terlihat utuh waktu diterima, tetapi setelah dibuka ternyata leher patung sudah retak halus",negatif_keluhan,1
+FDB-SYN-130,True,"Mohon ditindaklanjuti Pak, cat pada Patung Hati Kudus Yesus mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-038,True,"Terima kasih Maltajaya, satu partai Patung Santo Yosef 40 cm diterima utuh tanpa cacat dan pelanggan gereja sangat puas",positif_apresiasi,0
+FDB-SYN-158,True,"Komplain kiriman ke Makassar, ada Patung Malaikat Pelindung yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-169,True,"Kardus luar agak penyok sedikit kena hujan di jalan, tapi isi patung di dalamnya tetap aman dan mulus",positif_apresiasi,0
+FDB-SYN-002,True,"Kualitas finishing rias wajah Patung Santo Yosef 40 cm bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-053,True,"Pengiriman kiriman minggu ini ke Bandung tepat jadwal, pengemasan bubble wrap tebal dan aman sampai gudang",positif_apresiasi,0
+FDB-SYN-150,True,"Isi paket kurang sesuai nota, kami pesan Patung Malaikat Pelindung tetapi yang datang ukuran lebih kecil",negatif_keluhan,1
+FDB-SYN-131,True,Pesanan 10 unit tujuan Bandung sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-152,True,Sudah dua hari konfirmasi soal selisih jumlah satu partai Patung Keluarga Kudus tetapi blm ada kejelasan penggantian,negatif_keluhan,1
+FDB-SYN-104,True,"Kecewa dengan ekspedisi kali ini, sudut dudukan Salib Dinding Kayu 50 cm pecah krn bantalan dalam peti kurang rapat",negatif_keluhan,1
+FDB-SYN-100,True,"Komplain kiriman ke Pontianak, ada Patung Pieta 35 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-117,True,Pesanan pesanan paroki tujuan Medan sudah lewat seminggu dari jadwal ekspedisi namun blm sampai juga,negatif_keluhan,1
+FDB-SYN-088,True,"Salib dan Patung Bunda Maria 60 cm buatannya rapi serta kokoh, pengurus paroki di Semarang memberi ulasan positif",positif_apresiasi,0
+FDB-SYN-075,True,"Kualitas finishing rias wajah Patung Hati Kudus Yesus bagus sekali, pekan depan toko kami mau repeat order lagi",positif_apresiasi,0
+FDB-SYN-122,True,"Komplain kiriman ke Medan, ada Patung Bunda Maria 60 cm yang bagian tangannya retak waktu peti kayu dibuka",negatif_keluhan,1
+FDB-SYN-178,True,"Kami minta tolong perhatian pemilik, sudah dua kali kiriman berturut-turut ada bagian rias yang terkelupas",negatif_keluhan,1
+FDB-SYN-021,True,"sdh diterima lengkap 15 pcs Patung Pieta 35 cm di Makassar, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-072,True,"sdh diterima lengkap satu partai Patung Keluarga Kudus di Jakarta, kondisi mulus semua siap dipajang",positif_apresiasi,0
+FDB-SYN-107,True,"Finishing warna Patung Hati Kudus Yesus pada kiriman ke Pontianak belang dan berdebu, mohon solusi penukaran barang",negatif_keluhan,1
+FDB-SYN-015,True,"Respon konfirmasi stok sangat membantu, paket Salib Altar Fiberglass tiba lebih cepat dari perkiraan",positif_apresiasi,0
+FDB-SYN-093,True,"Mohon ditindaklanjuti Pak, cat pada Patung Malaikat Pelindung mengelupas cukup lebar dan tidak layak pajang",negatif_keluhan,1
+FDB-SYN-103,True,"Isi paket kurang sesuai nota, kami pesan Salib Altar Fiberglass tetapi yang datang ukuran lebih kecil",negatif_keluhan,1

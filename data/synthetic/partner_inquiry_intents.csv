@@ -1,0 +1,177 @@
+sample_id,is_synthetic_data,text,intent
+INT-SYN-020,True,Kalau butuh 5 unit Patung Pieta apakah stok barang jadinya langsung ada?,tanya_produk_stok
+INT-SYN-046,True,Saya dari toko rohani rekanan mau pesan 10 Patung Bunda Maria dan minta disambungkan ke admin,pemesanan_nota
+INT-SYN-140,True,Bagaimana cara merawat dan membersihkan patung fiberglass supaya warna cat awet bertahun-tahun?,info_pengiriman_prosedur
+INT-SYN-031,True,Tanya stok patung yang sudah lolos QC dan siap dikirim,tanya_produk_stok
+INT-SYN-068,True,Kami sudah cocok dengan ukurannya dan ingin langsung memesan sekarang lewat admin,pemesanan_nota
+INT-SYN-017,True,Daftar patung rohani fiberglass yang sedang tersedia di gudang Bantul apa saja?,tanya_produk_stok
+INT-SYN-120,True,Minta solusi cepat untuk dua patung besar yang rusak waktu sampai di paroki,keluhan_komplain
+INT-SYN-173,True,Penjelasan skema kirim bertahap bila stok hanya mencukupi sebagian pesanan,info_pengiriman_prosedur
+INT-SYN-110,True,"Mohon eskalasi ke pimpinan, pesanan untuk acara pemberkatan gereja terlambat datang",keluhan_komplain
+INT-SYN-141,True,Dimana lokasi workshop UMKM Kerajinan Maltajaya dan apakah mitra boleh ambil sendiri di gudang?,info_pengiriman_prosedur
+INT-SYN-025,True,Tolong infokan status stok Patung Hati Kudus kode P-003 sekarang,tanya_produk_stok
+INT-SYN-161,True,Apakah patung ukuran 100 cm dipacking satu peti khusus per unit demi keamanan?,info_pengiriman_prosedur
+INT-SYN-042,True,Stok gudang untuk Patung Bunda Maria Fatima 100 cm apakah masih ada?,tanya_produk_stok
+INT-SYN-119,True,Barang pesanan datang dalam keadaan kotor berdebu dan lecet di beberapa sisi,keluhan_komplain
+INT-SYN-016,True,Bisa bantu cek apakah Patung Bunda Maria 30 cm mencukupi untuk 20 pcs?,tanya_produk_stok
+INT-SYN-112,True,"Lapor komplain purnajual, ujung jari patung malaikat patah di dalam bungkusan",keluhan_komplain
+INT-SYN-114,True,Kecewa berat karena jadwal pengiriman mundur terus tanpa pemberitahuan lebih dulu,keluhan_komplain
+INT-SYN-083,True,"Siap ambil partai besar Patung Bunda Maria, minta kontak admin order",pemesanan_nota
+INT-SYN-010,True,Stok Patung Santo Antonius 30 cm apakah cukup untuk pengambilan 8 unit?,tanya_produk_stok
+INT-SYN-115,True,Ada bagian fiberglass yang berlubang kecil dan kasar pada permukaan patung,keluhan_komplain
+INT-SYN-019,True,Cek ketersediaan stok Patung Santo Yosef dan Bunda Maria sepasang ukuran 40 cm,tanya_produk_stok
+INT-SYN-067,True,Langkah fiksasi order dan pelunasan tunai bagi pembeli gereja atau perorangan,pemesanan_nota
+INT-SYN-061,True,Prosedur pemesanan patung pre-order jika kami ingin memesan 30 unit sekaligus,pemesanan_nota
+INT-SYN-168,True,Bagaimana cara merawat patung fiberglass agar catnya tidak mudah pudar?,info_pengiriman_prosedur
+INT-SYN-170,True,Berapa batas hari pelaporan klaim jika ada kendala saat paket baru tiba?,info_pengiriman_prosedur
+INT-SYN-151,True,Apa keunggulan material fiberglass dan kayu yang digunakan oleh perajin Maltajaya?,info_pengiriman_prosedur
+INT-SYN-118,True,Laporan ketidakpuasan mitra atas kondisi pengemasan yang terlalu longgar,keluhan_komplain
+INT-SYN-066,True,Hubungkan saya dengan bagian pemasaran atau Pak Mahmudi untuk kontrak pengadaan patung,pemesanan_nota
+INT-SYN-091,True,Saya kecewa karena cat Patung Bunda Maria yang baru sampai mengelupas di bagian jubah,keluhan_komplain
+INT-SYN-056,True,Cara mendapatkan penawaran harga resmi dan rincian total nota pembelian bagaimana?,pemesanan_nota
+INT-SYN-030,True,Info ketersediaan produk kode P-002 dan P-008 di gudang Maltajaya,tanya_produk_stok
+INT-SYN-128,True,Kenapa komplain selisih barang minggu lalu belum ada penggantian sampai hari ini?,keluhan_komplain
+INT-SYN-145,True,Apakah ongkos kirim dan biaya peti kayu ditanggung pembeli atau bagaimana ketentuannya?,info_pengiriman_prosedur
+INT-SYN-032,True,Apakah ada stok salib altar fiberglass tinggi 60 cm saat ini?,tanya_produk_stok
+INT-SYN-013,True,Apakah Maltajaya memproduksi salib gantung kayu ukuran 50 cm dan masih tersedia?,tanya_produk_stok
+INT-SYN-043,True,Apakah produk kode S-001 dan S-002 saat ini ready stok untuk toko?,tanya_produk_stok
+INT-SYN-157,True,Panduan penyimpanan stok patung di gudang toko agar tidak lembap dan jamur,info_pengiriman_prosedur
+INT-SYN-137,True,Bagaimana standar keamanan pengemasan agar patung fiberglass tidak pecah di ekspedisi?,info_pengiriman_prosedur
+INT-SYN-099,True,Kenapa nomor ekspedisi yang diberikan belum bisa dilacak padahal barang dibutuhkan besok?,keluhan_komplain
+INT-SYN-158,True,Bagaimana ketentuan pencatatan kekurangan stok pesanan menjadi jadwal produksi berikutnya?,info_pengiriman_prosedur
+INT-SYN-039,True,Masih ada stok siap angkut untuk Patung Malaikat Pelindung ukuran 25 cm?,tanya_produk_stok
+INT-SYN-109,True,Keluhan mitra toko: terdapat perbedaan rincian item antara fisik barang dan lembar nota,keluhan_komplain
+INT-SYN-086,True,Minta nomor WhatsApp kantor Maltajaya untuk fiksasi daftar belanja toko,pemesanan_nota
+INT-SYN-069,True,Info kontak resmi untuk konfirmasi harga jual dan penerbitan nota penjualan,pemesanan_nota
+INT-SYN-143,True,Apakah setiap patung yang dikirim sudah melewati pemeriksaan Quality Control lebih dulu?,info_pengiriman_prosedur
+INT-SYN-003,True,Saya mau tanya ketersediaan stok Salib Dinding kayu 30 cm untuk kebutuhan 15 pcs,tanya_produk_stok
+INT-SYN-101,True,Kami keberatan karena barang pengganti rework yang dijanjikan belum ikut terkirim,keluhan_komplain
+INT-SYN-123,True,"Lapor kerusakan paket, permukaan cat salib mengelupas dan tergores dalam",keluhan_komplain
+INT-SYN-154,True,Jadwal pengiriman barang dari gudang Bantul biasanya diproses pada hari kerja apa?,info_pengiriman_prosedur
+INT-SYN-052,True,Bagaimana syarat pengajuan pembelian tempo bagi mitra toko langganan?,pemesanan_nota
+INT-SYN-077,True,Saya mau langsung pesan sekarang lewat WhatsApp admin penjualan Maltajaya,pemesanan_nota
+INT-SYN-057,True,"Toko kami mau buka order baru bulan ini, mohon link WhatsApp bagian administrasi nota",pemesanan_nota
+INT-SYN-027,True,Cek apakah Patung Santo Antonius dan Malaikat Pelindung tersedia hari ini,tanya_produk_stok
+INT-SYN-153,True,Bagaimana kebijakan klaim kerusakan ekspedisi saat paket baru tiba di lokasi tujuan?,info_pengiriman_prosedur
+INT-SYN-129,True,Kondisi peti kayu jebol di perjalanan sehingga dua unit salib altar rusak,keluhan_komplain
+INT-SYN-105,True,"Kondisi kardus dalam basah dan merusak lapisan pernis salib, mohon penanganan segera",keluhan_komplain
+INT-SYN-079,True,Bagaimana cara memesan patung untuk paroki dan konfirmasi pembayaran nota?,pemesanan_nota
+INT-SYN-037,True,Cek stok kode P-004 dan P-005 apakah masih tersedia siap kirim?,tanya_produk_stok
+INT-SYN-094,True,Jumlah salib di dalam paket kurang dua buah dibanding angka yang tertulis pada nota A4,keluhan_komplain
+INT-SYN-023,True,Stok Salib Dinding kode S-002 apakah masih aman untuk pengambilan lusinan?,tanya_produk_stok
+INT-SYN-146,True,Bagaimana prosedur pengiriman bertahap untuk pesanan patung yang sebagian masuk antrean cetak?,info_pengiriman_prosedur
+INT-SYN-098,True,Keluhan pelanggan kami: warna cat wajah patung belang dan berbeda dari contoh sebelumnya,keluhan_komplain
+INT-SYN-070,True,Mau pesan kombinasi patung dan salib beberapa kode SKU sekaligus untuk toko di Surabaya,pemesanan_nota
+INT-SYN-166,True,Berapa hari estimasi pengerjaan produksi untuk barang yang statusnya pre-order?,info_pengiriman_prosedur
+INT-SYN-012,True,Mau cek ketersediaan Patung Pieta 35 cm sebelum toko kami buat daftar pesanan,tanya_produk_stok
+INT-SYN-007,True,Tolong cek stok Patung Malaikat Pelindung 25 cm kalau kami butuh 12 buah,tanya_produk_stok
+INT-SYN-028,True,Barang jadi untuk kategori salib kayu yang siap angkut ada ukuran berapa saja?,tanya_produk_stok
+INT-SYN-144,True,Jelaskan tahapan pemeriksaan kualitas sebelum barang masuk ke gudang barang jadi,info_pengiriman_prosedur
+INT-SYN-005,True,Ada pilihan ukuran berapa saja untuk Patung Hati Kudus Yesus dan Santo Yosef?,tanya_produk_stok
+INT-SYN-033,True,Ready stok tidak untuk Patung Bunda Maria dan Santo Yosef ukuran 30 cm?,tanya_produk_stok
+INT-SYN-096,True,"Mohon diteruskan ke pemilik usaha, klaim kerusakan pengiriman bulan lalu belum ada solusi",keluhan_komplain
+INT-SYN-169,True,Ekspedisi kargo apa saja yang mendukung pengiriman peti kayu ke luar pulau?,info_pengiriman_prosedur
+INT-SYN-076,True,"Siap beli 6 unit Patung Hati Kudus Yesus, tolong arahkan ke admin order",pemesanan_nota
+INT-SYN-011,True,Katalog patung ukuran 30 cm sampai 40 cm yang siap kirim hari ini apa saja ya?,tanya_produk_stok
+INT-SYN-147,True,"Berapa rata-rata durasi cetak, pengecatan, dan rias patung sampai siap kirim?",info_pengiriman_prosedur
+INT-SYN-124,True,Jumlah barang yang tiba di toko kami kurang dibanding catatan lembar nota,keluhan_komplain
+INT-SYN-001,True,Cek Stok Patung & Salib,tanya_produk_stok
+INT-SYN-134,True,Apakah pengiriman patung ke luar Pulau Jawa menggunakan pengaman peti kayu?,info_pengiriman_prosedur
+INT-SYN-126,True,Ukuran patung yang dikirim salah dan tidak sesuai kode pesanan kami,keluhan_komplain
+INT-SYN-065,True,Saya mau tanya diskon pengambilan grosir dan langsung pesan untuk pengiriman minggu depan,pemesanan_nota
+INT-SYN-045,True,Cara Pesan & WhatsApp Admin,pemesanan_nota
+INT-SYN-097,True,Peti pengemasan kali ini kurang kuat sehingga sudut salib altar patah di perjalanan,keluhan_komplain
+INT-SYN-029,True,Apakah stok Patung Bunda Maria 60 cm cukup kalau toko kami ambil 6 pcs?,tanya_produk_stok
+INT-SYN-041,True,Tanya ketersediaan unit Patung Pieta fiberglass yang sudah selesai cat,tanya_produk_stok
+INT-SYN-127,True,Keluhan pelanggan toko: bagian dudukan patung retak waktu keluar dari peti,keluhan_komplain
+INT-SYN-026,True,Apakah tersedia patung rohani ukuran meja 25 cm sampai 30 cm yang ready?,tanya_produk_stok
+INT-SYN-024,True,Mau tanya apakah Patung Keluarga Kudus ready stok tanpa menunggu produksi?,tanya_produk_stok
+INT-SYN-138,True,Ekspedisi kargo atau truk apa yang biasa dipakai Maltajaya untuk kirim ke luar kota?,info_pengiriman_prosedur
+INT-SYN-082,True,Kami ingin membuka pesanan nota tempo baru untuk pengiriman bulan ini,pemesanan_nota
+INT-SYN-080,True,Mau order 20 pcs Salib Dinding kayu dan tanya harga rekanan toko,pemesanan_nota
+INT-SYN-085,True,"Mau pesan barang yang ready stok tadi, langkah lanjut ke WA bagaimana?",pemesanan_nota
+INT-SYN-040,True,Info ketersediaan Salib Kayu 30 cm dan 50 cm apakah stoknya mencukupi?,tanya_produk_stok
+INT-SYN-102,True,"Tolong sampaikan ke Pak Mahmudi, kiriman partai besar kami mengalami kerusakan di kargo",keluhan_komplain
+INT-SYN-087,True,"Ingin beli 12 unit patung untuk gereja, mohon disambungkan ke bagian nota",pemesanan_nota
+INT-SYN-121,True,"Komplain kiriman kemarin, ada patung yang patah bagian jari saat dibuka",keluhan_komplain
+INT-SYN-172,True,Bagaimana standar pemeriksaan Quality Control sebelum barang dikirim ke toko?,info_pengiriman_prosedur
+INT-SYN-149,True,Standar lapisan pelindung bubble wrap sebelum dimasukkan ke dalam rangka kayu seperti apa?,info_pengiriman_prosedur
+INT-SYN-048,True,"Kami ingin memesan 15 pcs Salib Dinding 30 cm, tolong arahkan ke nomor WhatsApp penjualan",pemesanan_nota
+INT-SYN-095,True,"Kami menerima kode barang yang salah, pesan ukuran 60 cm tetapi yang dikirim 30 cm",keluhan_komplain
+INT-SYN-142,True,Berapa batas waktu pelaporan dan syarat bukti foto jika terjadi kerusakan saat pengiriman?,info_pengiriman_prosedur
+INT-SYN-165,True,Apakah pengiriman luar kota selalu memakai pelindung bubble wrap dan peti kayu?,info_pengiriman_prosedur
+INT-SYN-062,True,"Kami mau jadi mitra toko resmi Maltajaya dan ambil stok awal, hubungi siapa?",pemesanan_nota
+INT-SYN-074,True,"Saya ingin order resmi atas nama pengurus gereja, mohon diarahkan ke WhatsApp kantor",pemesanan_nota
+INT-SYN-034,True,Mau cek ketersediaan barang jadi untuk Salib Dinding kayu jati di gudang,tanya_produk_stok
+INT-SYN-125,True,Mohon eskalasi keluhan ini ke pemilik usaha karena barang datang pecah,keluhan_komplain
+INT-SYN-133,True,Info Packing & Pengiriman,info_pengiriman_prosedur
+INT-SYN-139,True,"Jika stok di gudang hanya tersedia sebagian dari jumlah pesanan, bagaimana skema pengirimannya?",info_pengiriman_prosedur
+INT-SYN-063,True,Tolong buatkan pengantar pesan ke WhatsApp admin untuk order 12 Salib Kayu 50 cm,pemesanan_nota
+INT-SYN-175,True,Panduan cara menyimpan stok salib kayu di gudang agar terhindar dari lembap,info_pengiriman_prosedur
+INT-SYN-113,True,Kami butuh pertanggungjawaban penggantian atas unit yang pecah saat bongkar muat,keluhan_komplain
+INT-SYN-116,True,"Tolong ditangani segera oleh manajer, mitra di daerah komplain keras soal keterlambatan",keluhan_komplain
+INT-SYN-106,True,Terdapat keretakan memanjang di punggung Patung Santo Yosef saat dikeluarkan dari peti,keluhan_komplain
+INT-SYN-054,True,Minta kontak WhatsApp resmi perusahaan untuk negosiasi pesanan khusus paroki,pemesanan_nota
+INT-SYN-006,True,Kode P-009 Patung Bunda Maria Fatima 100 cm masih ada stok siap kirim atau kosong?,tanya_produk_stok
+INT-SYN-159,True,Info umum profil usaha kerajinan rohani Maltajaya Bantul Yogyakarta,info_pengiriman_prosedur
+INT-SYN-004,True,Patung Keluarga Kudus bahan fiberglass ukuran 30 cm apakah tersedia di gudang?,tanya_produk_stok
+INT-SYN-164,True,Bagaimana aturan penggabungan pengiriman beberapa item salib dan patung dalam satu koli?,info_pengiriman_prosedur
+INT-SYN-050,True,Berapa harga grosir toko rekanan untuk pengambilan rutin dengan sistem nota tempo?,pemesanan_nota
+INT-SYN-036,True,Apakah tersedia stok Patung Keluarga Kudus untuk kebutuhan 10 unit?,tanya_produk_stok
+INT-SYN-081,True,Hubungkan ke nomor WhatsApp bagian penjualan untuk proses pembelian patung,pemesanan_nota
+INT-SYN-078,True,Tolong kirimkan link WA resmi untuk order grosir toko rohani kami,pemesanan_nota
+INT-SYN-035,True,Berapa ukuran tinggi Patung Hati Kudus yang saat ini ready stok?,tanya_produk_stok
+INT-SYN-047,True,Bagaimana cara order partai besar untuk kebutuhan gereja dan konfirmasi harganya?,pemesanan_nota
+INT-SYN-008,True,Apa perbedaan bahan fiberglass dan kayu pada koleksi salib Maltajaya?,tanya_produk_stok
+INT-SYN-044,True,Cek apakah ada stok barang jadi untuk patung rohani ukuran meja,tanya_produk_stok
+INT-SYN-071,True,Kemana saya harus mengirim alamat tujuan dan daftar fix order patung?,pemesanan_nota
+INT-SYN-136,True,Jam operasional gudang dan bengkel kerajinan Maltajaya di Bantul buka hari apa saja?,info_pengiriman_prosedur
+INT-SYN-111,True,Kualitas rias mata pada batch kiriman terakhir kurang rapi dibanding standar biasanya,keluhan_komplain
+INT-SYN-092,True,Pesanan toko kami sudah lewat seminggu dari jadwal janji kirim tapi belum tiba juga,keluhan_komplain
+INT-SYN-084,True,Cara mengajukan pesanan resmi dan rincian harga grosir mitra toko,pemesanan_nota
+INT-SYN-156,True,Apakah salib dinding kayu sudah dilengkapi pengait gantung siap pasang dari pabrik?,info_pengiriman_prosedur
+INT-SYN-160,True,Syarat dokumentasi video atau foto saat membuka peti kayu ketika barang sampai,info_pengiriman_prosedur
+INT-SYN-090,True,"Komplain Pak, kiriman patung ke toko kami kemarin ada dua unit yang tangannya retak",keluhan_komplain
+INT-SYN-009,True,Apakah Salib Altar ukuran 60 cm ready stok minggu ini?,tanya_produk_stok
+INT-SYN-014,True,Info stok kode P-001 dan S-001 apakah ready banyak untuk stok menyambut Natal?,tanya_produk_stok
+INT-SYN-060,True,Minta nomor WA bagian penjualan Maltajaya untuk kirim daftar belanja toko kami,pemesanan_nota
+INT-SYN-163,True,Penjelasan tahapan pengecatan dan pengeringan sebelum patung dinyatakan lolos QC,info_pengiriman_prosedur
+INT-SYN-132,True,Kami komplain karena barang rework pengganti masih cacat pada bagian wajah,keluhan_komplain
+INT-SYN-018,True,Apakah kode S-003 Salib Altar ready untuk dikirim pekan ini?,tanya_produk_stok
+INT-SYN-073,True,Bagaimana ketentuan uang muka atau pembayaran tunai saat memesan barang pre-order?,pemesanan_nota
+INT-SYN-155,True,Penjelasan mengenai sistem antrean produksi dan QC untuk menjaga mutu patung rohani,info_pengiriman_prosedur
+INT-SYN-135,True,Berapa lama estimasi waktu pengerjaan produksi jika stok patung sedang kosong atau pre-order?,info_pengiriman_prosedur
+INT-SYN-148,True,Apakah Maltajaya melayani pengiriman rutin ke toko-toko rohani di seluruh Indonesia?,info_pengiriman_prosedur
+INT-SYN-162,True,Prosedur pengambilan langsung di lokasi gudang menggunakan armada toko sendiri,info_pengiriman_prosedur
+INT-SYN-064,True,Bagaimana alur dari konfirmasi pesanan di WhatsApp sampai diterbitkan nota A4?,pemesanan_nota
+INT-SYN-055,True,Kalau mau repeat order patung kode P-001 sebanyak 25 pcs lewat jalur mana?,pemesanan_nota
+INT-SYN-108,True,"Masalah serius pada pengiriman luar pulau, tiga patung rusak akibat guncangan ekspedisi",keluhan_komplain
+INT-SYN-051,True,"Tolong hubungkan ke WA admin Maltajaya, saya siap order Patung Keluarga Kudus 8 unit",pemesanan_nota
+INT-SYN-174,True,Apakah biaya pembuatan peti kayu dihitung terpisah sesuai ukuran patung?,info_pengiriman_prosedur
+INT-SYN-059,True,"Saya tertarik memesan Salib Altar dan Patung Pieta, bagaimana langkah konfirmasi pembayarannya?",pemesanan_nota
+INT-SYN-049,True,"Mau beli borongan untuk stok toko jelang Paskah, bagaimana prosedur pembuatan notanya?",pemesanan_nota
+INT-SYN-089,True,Sampaikan Keluhan / Masukan,keluhan_komplain
+INT-SYN-022,True,Apakah patung hasil cetakan fiberglass sudah termasuk pengecatan halus dan rias?,tanya_produk_stok
+INT-SYN-058,True,Apakah pembelian jumlah banyak untuk toko mitra bisa mendapatkan jadwal tempo 60 hari?,pemesanan_nota
+INT-SYN-171,True,Apakah mitra toko diperbolehkan mengambil barang langsung di workshop Bantul?,info_pengiriman_prosedur
+INT-SYN-130,True,"Tolong ditindaklanjuti manajer, hasil pengecatan kiriman terakhir belang",keluhan_komplain
+INT-SYN-038,True,Koleksi patung ukuran sedang yang tidak perlu menunggu pre-order apa saja?,tanya_produk_stok
+INT-SYN-167,True,Jam buka operasional gudang Maltajaya di Bantul dari hari apa sampai apa?,info_pengiriman_prosedur
+INT-SYN-002,True,Apakah Patung Bunda Maria ukuran 60 cm saat ini ready stok?,tanya_produk_stok
+INT-SYN-053,True,"Saya mau lanjut pemesanan Patung Santo Yosef yang tadi ready stok, hubungi ke mana ya?",pemesanan_nota
+INT-SYN-150,True,Informasi alur pengemasan bagian packing setelah lembar nota A4 diterbitkan,info_pengiriman_prosedur
+INT-SYN-131,True,"Lapor kendala pengiriman kargo, paket basah dan merusak lapisan patung",keluhan_komplain
+INT-SYN-152,True,Apakah pembeli luar kota bisa menunjuk ekspedisi langganan sendiri saat pengambilan barang?,info_pengiriman_prosedur
+INT-SYN-104,True,Komplain pelayanan: pesan konfirmasi selisih barang di WA kemarin belum ditanggapi tuntas,keluhan_komplain
+INT-SYN-100,True,Ada cacat produksi pada bagian sambungan fiberglass yang luput dari pemeriksaan,keluhan_komplain
+INT-SYN-117,True,Salib yang diterima kayunya melengkung dan retak pada sambungan tengah,keluhan_komplain
+INT-SYN-088,True,Prosedur konfirmasi order dan penerbitan nota A4 lewat admin penjualan,pemesanan_nota
+INT-SYN-075,True,Cara konfirmasi kesepakatan harga dan ongkos kirim sebelum nota dicetak,pemesanan_nota
+INT-SYN-122,True,Kecewa karena pesanan kami terlambat jauh dari jadwal pengiriman yang dijanjikan,keluhan_komplain
+INT-SYN-176,True,Syarat menyertakan foto atau video saat membuka peti kiriman ekspedisi,info_pengiriman_prosedur
+INT-SYN-021,True,Tanya spesifikasi bahan dan ukuran koleksi patung rohani Maltajaya,tanya_produk_stok
+INT-SYN-072,True,Minta tautan chat langsung ke admin penjualan supaya pesanan segera diproses,pemesanan_nota
+INT-SYN-107,True,Kami minta penukaran unit karena patung tidak bisa berdiri rata dan miring ke depan,keluhan_komplain
+INT-SYN-015,True,Patung ukuran besar 1 meter apakah ada barang jadi atau harus cetak dulu?,tanya_produk_stok
+INT-SYN-093,True,"Lapor barang rusak waktu peti kayu dibuka, bagian alas patung pecah cukup parah",keluhan_komplain
+INT-SYN-103,True,Bagian gantungan belakang salib kayu lepas pada lima unit yang baru kami terima pagi ini,keluhan_komplain

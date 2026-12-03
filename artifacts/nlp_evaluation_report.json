@@ -1,0 +1,232 @@
+{
+  "partner_feedback_sentiment_model": {
+    "dataset_path": "data/synthetic/partner_feedback_sentiment.csv",
+    "total_rows": 178,
+    "class_counts": {
+      "positif_apresiasi": 96,
+      "negatif_keluhan": 82
+    },
+    "selected_model": "complement_nb_tfidf",
+    "comparison": [
+      {
+        "model_key": "complement_nb_tfidf",
+        "display_name": "TF-IDF + Complement Naive Bayes",
+        "best_params": {
+          "clf__alpha": "0.2",
+          "tfidf__ngram_range": "(1, 1)"
+        },
+        "cv_f1": 0.9926,
+        "holdout_test": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              19,
+              0
+            ],
+            [
+              0,
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "model_key": "logistic_regression_tfidf",
+        "display_name": "TF-IDF + Logistic Regression",
+        "best_params": {
+          "clf__C": "0.5",
+          "tfidf__ngram_range": "(1, 2)"
+        },
+        "cv_f1": 0.9846,
+        "holdout_test": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              19,
+              0
+            ],
+            [
+              0,
+              17
+            ]
+          ]
+        }
+      },
+      {
+        "model_key": "random_forest_tfidf",
+        "display_name": "TF-IDF + Random Forest",
+        "best_params": {
+          "clf__max_depth": "None",
+          "clf__n_estimators": "250",
+          "tfidf__ngram_range": "(1, 2)"
+        },
+        "cv_f1": 0.976,
+        "holdout_test": {
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "accuracy": 1.0,
+          "confusion_matrix": [
+            [
+              19,
+              0
+            ],
+            [
+              0,
+              17
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "partner_intent_router_model": {
+    "dataset_path": "data/synthetic/partner_inquiry_intents.csv",
+    "total_rows": 176,
+    "class_counts": {
+      "tanya_produk_stok": 44,
+      "pemesanan_nota": 44,
+      "info_pengiriman_prosedur": 44,
+      "keluhan_komplain": 44
+    },
+    "labels_order": [
+      "info_pengiriman_prosedur",
+      "keluhan_komplain",
+      "pemesanan_nota",
+      "tanya_produk_stok"
+    ],
+    "selected_model": "logistic_regression_tfidf",
+    "comparison": [
+      {
+        "model_key": "logistic_regression_tfidf",
+        "display_name": "TF-IDF + Logistic Regression",
+        "best_params": {
+          "clf__C": "0.5",
+          "tfidf__ngram_range": "(1, 1)"
+        },
+        "cv_f1": 0.8755,
+        "holdout_test": {
+          "f1": 0.8063,
+          "precision": 0.8285,
+          "recall": 0.8056,
+          "accuracy": 0.8056,
+          "confusion_matrix": [
+            [
+              7,
+              0,
+              0,
+              2
+            ],
+            [
+              0,
+              6,
+              1,
+              2
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              7
+            ]
+          ]
+        }
+      },
+      {
+        "model_key": "complement_nb_tfidf",
+        "display_name": "TF-IDF + Complement Naive Bayes",
+        "best_params": {
+          "clf__alpha": "1.0",
+          "tfidf__ngram_range": "(1, 1)"
+        },
+        "cv_f1": 0.8743,
+        "holdout_test": {
+          "f1": 0.803,
+          "precision": 0.8355,
+          "recall": 0.8056,
+          "accuracy": 0.8056,
+          "confusion_matrix": [
+            [
+              6,
+              0,
+              1,
+              2
+            ],
+            [
+              0,
+              6,
+              1,
+              2
+            ],
+            [
+              0,
+              0,
+              9,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              8
+            ]
+          ]
+        }
+      },
+      {
+        "model_key": "random_forest_tfidf",
+        "display_name": "TF-IDF + Random Forest",
+        "best_params": {
+          "clf__max_depth": "None",
+          "clf__n_estimators": "250",
+          "tfidf__ngram_range": "(1, 2)"
+        },
+        "cv_f1": 0.7873,
+        "holdout_test": {
+          "f1": 0.6939,
+          "precision": 0.7114,
+          "recall": 0.6944,
+          "accuracy": 0.6944,
+          "confusion_matrix": [
+            [
+              6,
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              5,
+              1,
+              2
+            ],
+            [
+              0,
+              0,
+              8,
+              1
+            ],
+            [
+              2,
+              1,
+              0,
+              6
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}
