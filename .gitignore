@@ -1,0 +1,26 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local overrides
+.env
+.env.*
+!.env.example
+*.local.*
+
+# Private UMKM raw files (never commit real store names or financial sheets)
+data/raw_private/
+
+# OS metadata
+.DS_Store
+Thumbs.db

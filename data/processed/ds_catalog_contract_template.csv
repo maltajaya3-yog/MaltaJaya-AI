@@ -1,0 +1,3 @@
+product_uid,kategori,sub_kategori_clean,nama_barang,ukuran_cm_clean,is_ukuran_missing,ukuran_source,bahan_kayu,finishing_warna,is_set_paket,is_kristen_tanpa_korpus,is_batik,is_dinding,is_duduk_meja,panjang_nama_kata,harga_jual,log1p_harga_jual
+PRD-SYN-0001,PATUNG,PATUNG MARIA TANGAN TERBUKA,PT MARIA TANGAN TERBUKA 30CM KLASIK SINTETIS,30.0,0,ORIGINAL,NON_KAYU_RESIN,KLASIK,0,0,0,0,0,7,175000,12.072547
+PRD-SYN-0002,SALIB,SALIB DINDING/GANTUNG KAYU,SG KAYU JATI 40CM COKLAT SINTETIS,40.0,0,ORIGINAL,KAYU_JATI,COKLAT,0,0,0,1,0,6,160000,11.982935

@@ -1,0 +1,3 @@
+customer_ref,is_synthetic_data,default_term_days,current_balance,total_debit_6m,total_credit_6m,payment_ratio,avg_days_to_pay,open_bon_count,days_since_last_payment,is_late
+CUST-ANON-001,False,60,2470000,11200000,8730000,0.7795,66.0,2,15,0
+CUST-ANON-002,False,60,8450000,16500000,8050000,0.4879,84.5,4,58,1
