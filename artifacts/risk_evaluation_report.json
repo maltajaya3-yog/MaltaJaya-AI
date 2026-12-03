@@ -1,0 +1,272 @@
+{
+  "dataset_path": "data/synthetic/receivables_synthetic.csv",
+  "is_synthetic_data": true,
+  "total_rows": 240,
+  "train_rows": 192,
+  "test_rows": 48,
+  "class_distribution": {
+    "on_time_0": 187,
+    "late_1": 53,
+    "late_ratio": 0.2208
+  },
+  "missing_values": {
+    "payment_ratio": 7,
+    "avg_days_to_pay": 12
+  },
+  "dummy_majority_baseline": {
+    "f1": 0.0,
+    "f1_ci_95": [
+      0.0,
+      0.0
+    ],
+    "precision": 0.0,
+    "recall": 0.0,
+    "accuracy": 0.7708,
+    "balanced_accuracy": 0.5,
+    "roc_auc": 0.5,
+    "pr_auc": 0.2292,
+    "confusion_matrix": [
+      [
+        37,
+        0
+      ],
+      [
+        11,
+        0
+      ]
+    ]
+  },
+  "imbalance_study_5fold_cv": [
+    {
+      "model_family": "logistic_regression",
+      "imbalance_strategy": "none",
+      "cv_f1_mean": 0.859,
+      "cv_f1_std": 0.0848
+    },
+    {
+      "model_family": "logistic_regression",
+      "imbalance_strategy": "class_weight_balanced",
+      "cv_f1_mean": 0.844,
+      "cv_f1_std": 0.0398
+    },
+    {
+      "model_family": "logistic_regression",
+      "imbalance_strategy": "smote",
+      "cv_f1_mean": 0.8373,
+      "cv_f1_std": 0.0775
+    },
+    {
+      "model_family": "random_forest",
+      "imbalance_strategy": "none",
+      "cv_f1_mean": 0.8336,
+      "cv_f1_std": 0.0776
+    },
+    {
+      "model_family": "random_forest",
+      "imbalance_strategy": "class_weight_balanced",
+      "cv_f1_mean": 0.8439,
+      "cv_f1_std": 0.079
+    },
+    {
+      "model_family": "random_forest",
+      "imbalance_strategy": "smote",
+      "cv_f1_mean": 0.8588,
+      "cv_f1_std": 0.0802
+    },
+    {
+      "model_family": "gradient_boosting",
+      "imbalance_strategy": "none",
+      "cv_f1_mean": 0.8208,
+      "cv_f1_std": 0.0822
+    },
+    {
+      "model_family": "gradient_boosting",
+      "imbalance_strategy": "smote",
+      "cv_f1_mean": 0.8478,
+      "cv_f1_std": 0.0393
+    }
+  ],
+  "model_comparison": [
+    {
+      "model_key": "random_forest_v1",
+      "display_name": "Random Forest",
+      "imbalance_strategy": "smote",
+      "baseline_cv_f1_no_imbalance": 0.8336,
+      "pre_tune_cv_f1": 0.8588,
+      "tuned_cv_f1": 0.8847,
+      "best_params": {
+        "clf__max_depth": 6,
+        "clf__max_features": "sqrt",
+        "clf__min_samples_leaf": 2,
+        "clf__n_estimators": 120
+      },
+      "train_search_seconds": 14.304,
+      "inference_ms_per_sample": 0.329,
+      "holdout_test": {
+        "f1": 0.9167,
+        "f1_ci_95": [
+          0.75,
+          1.0
+        ],
+        "precision": 0.8462,
+        "recall": 1.0,
+        "accuracy": 0.9583,
+        "balanced_accuracy": 0.973,
+        "roc_auc": 0.973,
+        "pr_auc": 0.8865,
+        "confusion_matrix": [
+          [
+            35,
+            2
+          ],
+          [
+            0,
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "model_key": "gradient_boosting_v1",
+      "display_name": "Gradient Boosting",
+      "imbalance_strategy": "smote",
+      "baseline_cv_f1_no_imbalance": 0.8208,
+      "pre_tune_cv_f1": 0.8478,
+      "tuned_cv_f1": 0.876,
+      "best_params": {
+        "clf__learning_rate": 0.1,
+        "clf__max_depth": 3,
+        "clf__n_estimators": 200,
+        "clf__subsample": 0.8
+      },
+      "train_search_seconds": 7.551,
+      "inference_ms_per_sample": 0.1658,
+      "holdout_test": {
+        "f1": 0.9167,
+        "f1_ci_95": [
+          0.75,
+          1.0
+        ],
+        "precision": 0.8462,
+        "recall": 1.0,
+        "accuracy": 0.9583,
+        "balanced_accuracy": 0.973,
+        "roc_auc": 0.9754,
+        "pr_auc": 0.9159,
+        "confusion_matrix": [
+          [
+            35,
+            2
+          ],
+          [
+            0,
+            11
+          ]
+        ]
+      }
+    },
+    {
+      "model_key": "logistic_regression_v1",
+      "display_name": "Logistic Regression",
+      "imbalance_strategy": "none",
+      "baseline_cv_f1_no_imbalance": 0.859,
+      "pre_tune_cv_f1": 0.859,
+      "tuned_cv_f1": 0.8618,
+      "best_params": {
+        "clf__C": 2.5,
+        "clf__solver": "lbfgs"
+      },
+      "train_search_seconds": 4.549,
+      "inference_ms_per_sample": 0.1418,
+      "holdout_test": {
+        "f1": 0.9167,
+        "f1_ci_95": [
+          0.75,
+          1.0
+        ],
+        "precision": 0.8462,
+        "recall": 1.0,
+        "accuracy": 0.9583,
+        "balanced_accuracy": 0.973,
+        "roc_auc": 0.9803,
+        "pr_auc": 0.9362,
+        "confusion_matrix": [
+          [
+            35,
+            2
+          ],
+          [
+            0,
+            11
+          ]
+        ]
+      }
+    }
+  ],
+  "selected_model": {
+    "model_key": "random_forest_v1",
+    "display_name": "Random Forest",
+    "model_version": "1.0.0",
+    "artifact_size_kb": 293.06,
+    "slice_analysis": {
+      "short_term_le_45d": {
+        "count": 12,
+        "f1": 0.8571
+      },
+      "long_term_ge_60d": {
+        "count": 36,
+        "f1": 0.9412
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "days_over_term",
+        "importance": 0.3451
+      },
+      {
+        "feature": "balance_to_debit_ratio",
+        "importance": 0.1661
+      },
+      {
+        "feature": "current_balance",
+        "importance": 0.1345
+      },
+      {
+        "feature": "payment_ratio",
+        "importance": 0.1097
+      },
+      {
+        "feature": "open_bon_count",
+        "importance": 0.0688
+      },
+      {
+        "feature": "avg_days_to_pay",
+        "importance": 0.0553
+      },
+      {
+        "feature": "payment_gap_to_term_ratio",
+        "importance": 0.0402
+      },
+      {
+        "feature": "days_since_last_payment",
+        "importance": 0.0231
+      },
+      {
+        "feature": "total_credit_6m",
+        "importance": 0.0224
+      },
+      {
+        "feature": "total_debit_6m",
+        "importance": 0.0156
+      },
+      {
+        "feature": "default_term_days",
+        "importance": 0.0114
+      },
+      {
+        "feature": "missing_avg_days_to_pay",
+        "importance": 0.0077
+      }
+    ]
+  }
+}
