@@ -1,0 +1,921 @@
+{
+  "dataset_summary": {
+    "dataset_origin": "T04_DS_MASTER_PRODUK_ML_READY",
+    "is_synthetic_data": false,
+    "total_rows": 2896,
+    "train_rows": 2316,
+    "test_rows": 580,
+    "num_sub_categories": 18,
+    "max_class_count": 466,
+    "min_class_count": 15,
+    "imbalance_ratio_max_to_min": 31.07,
+    "missing_ukuran_cm_rows": 175,
+    "missing_ukuran_cm_pct": 6.04,
+    "class_distribution": {
+      "SALIB DINDING/GANTUNG KAYU": 466,
+      "SALIB MEJA/DUDUK KAYU": 333,
+      "PATUNG KELUARGA KUDUS": 282,
+      "PATUNG MARIA": 272,
+      "PATUNG JESUS": 238,
+      "PATUNG SANTO DAN SANTA": 230,
+      "PATUNG MARIA TANGAN TERBUKA": 199,
+      "PERLENGKAPAN NATAL": 194,
+      "PATUNG MARIA LOURDES": 140,
+      "TEMPAT LILIN": 118,
+      "SALIB DINDING/GANTUNG BENEDICT'S": 106,
+      "SALIB DINDING/GANTUNG BENEDICT'S MEDALI KAYU": 86,
+      "SALIB MEJA/DUDUK BENEDICT'S MEDALI KAYU": 84,
+      "SALIB MEJA/DUDUK BENEDICT'S": 59,
+      "PATUNG PIETA": 33,
+      "PERJAMUAN": 24,
+      "SALIB MEJA/DUDUK MOTIF MALTA": 17,
+      "SALIB DINDING/GANTUNG MOTIF MALTA": 15
+    }
+  },
+  "subcategory_classification": {
+    "selected_model": "calibrated_linear_svc_v1",
+    "artifact_size_kb": 546.59,
+    "imbalance_experiments_cv5": [
+      {
+        "model_family": "logistic_regression",
+        "imbalance_handling": "none",
+        "cv_f1_macro_mean": 0.9515,
+        "cv_f1_macro_std": 0.0097
+      },
+      {
+        "model_family": "logistic_regression",
+        "imbalance_handling": "class_weight_balanced",
+        "cv_f1_macro_mean": 0.9754,
+        "cv_f1_macro_std": 0.0085
+      },
+      {
+        "model_family": "logistic_regression",
+        "imbalance_handling": "smote",
+        "cv_f1_macro_mean": 0.9701,
+        "cv_f1_macro_std": 0.0155
+      },
+      {
+        "model_family": "calibrated_linear_svc",
+        "imbalance_handling": "none",
+        "cv_f1_macro_mean": 0.9819,
+        "cv_f1_macro_std": 0.0113
+      },
+      {
+        "model_family": "calibrated_linear_svc",
+        "imbalance_handling": "class_weight_balanced",
+        "cv_f1_macro_mean": 0.9819,
+        "cv_f1_macro_std": 0.0113
+      },
+      {
+        "model_family": "calibrated_linear_svc",
+        "imbalance_handling": "smote",
+        "cv_f1_macro_mean": 0.993,
+        "cv_f1_macro_std": 0.0075
+      },
+      {
+        "model_family": "random_forest",
+        "imbalance_handling": "none",
+        "cv_f1_macro_mean": 0.9624,
+        "cv_f1_macro_std": 0.0171
+      },
+      {
+        "model_family": "random_forest",
+        "imbalance_handling": "class_weight_balanced",
+        "cv_f1_macro_mean": 0.9598,
+        "cv_f1_macro_std": 0.0131
+      },
+      {
+        "model_family": "random_forest",
+        "imbalance_handling": "smote",
+        "cv_f1_macro_mean": 0.9594,
+        "cv_f1_macro_std": 0.0162
+      }
+    ],
+    "model_comparison": [
+      {
+        "model_name": "dummy_majority_baseline",
+        "imbalance_handling": "none",
+        "best_params": {
+          "strategy": "most_frequent"
+        },
+        "cv_f1_macro_before_tuning": 0.0,
+        "cv_f1_macro_after_tuning": 0.0,
+        "inference_ms_per_sample": 0.01,
+        "test_metrics": {
+          "f1_macro": 0.0154,
+          "f1_macro_ci_95": [
+            0.013,
+            0.0181
+          ],
+          "f1_weighted": 0.0443,
+          "precision_macro": 0.0089,
+          "recall_macro": 0.0556,
+          "balanced_accuracy": 0.0556,
+          "accuracy": 0.1603
+        }
+      },
+      {
+        "model_name": "logistic_regression_v1",
+        "imbalance_handling": "class_weight_balanced",
+        "best_params": {
+          "C": 10.0
+        },
+        "cv_f1_macro_before_tuning": 0.9754,
+        "cv_f1_macro_after_tuning": 0.9896,
+        "inference_ms_per_sample": 0.0264,
+        "slice_f1_macro_by_kategori": {
+          "PATUNG": 0.9904,
+          "SALIB": 0.9744
+        },
+        "test_metrics": {
+          "f1_macro": 0.9833,
+          "f1_macro_ci_95": [
+            0.9494,
+            0.9974
+          ],
+          "f1_weighted": 0.9897,
+          "precision_macro": 0.9805,
+          "recall_macro": 0.9883,
+          "balanced_accuracy": 0.9883,
+          "accuracy": 0.9897
+        }
+      },
+      {
+        "model_name": "calibrated_linear_svc_v1",
+        "imbalance_handling": "smote",
+        "best_params": {
+          "estimator__C": 0.5
+        },
+        "cv_f1_macro_before_tuning": 0.993,
+        "cv_f1_macro_after_tuning": 0.993,
+        "inference_ms_per_sample": 0.0278,
+        "slice_f1_macro_by_kategori": {
+          "PATUNG": 0.9949,
+          "SALIB": 0.9791
+        },
+        "test_metrics": {
+          "f1_macro": 0.9879,
+          "f1_macro_ci_95": [
+            0.9525,
+            1.0
+          ],
+          "f1_weighted": 0.9949,
+          "precision_macro": 0.9839,
+          "recall_macro": 0.9939,
+          "balanced_accuracy": 0.9939,
+          "accuracy": 0.9948
+        }
+      },
+      {
+        "model_name": "random_forest_v1",
+        "imbalance_handling": "none",
+        "best_params": {
+          "max_depth": 32,
+          "min_samples_leaf": 1,
+          "n_estimators": 240
+        },
+        "cv_f1_macro_before_tuning": 0.9624,
+        "cv_f1_macro_after_tuning": 0.9728,
+        "inference_ms_per_sample": 0.0914,
+        "slice_f1_macro_by_kategori": {
+          "PATUNG": 0.9885,
+          "SALIB": 0.9744
+        },
+        "test_metrics": {
+          "f1_macro": 0.9822,
+          "f1_macro_ci_95": [
+            0.9428,
+            0.9962
+          ],
+          "f1_weighted": 0.988,
+          "precision_macro": 0.9791,
+          "recall_macro": 0.9877,
+          "balanced_accuracy": 0.9877,
+          "accuracy": 0.9879
+        }
+      }
+    ],
+    "winner_confusion_matrix": [
+      [
+        48,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        56,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        54,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        27,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        40,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        46,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        38,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        20,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        93,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        12,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        17,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        67,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        24
+      ]
+    ],
+    "class_labels": [
+      "PATUNG JESUS",
+      "PATUNG KELUARGA KUDUS",
+      "PATUNG MARIA",
+      "PATUNG MARIA LOURDES",
+      "PATUNG MARIA TANGAN TERBUKA",
+      "PATUNG PIETA",
+      "PATUNG SANTO DAN SANTA",
+      "PERJAMUAN",
+      "PERLENGKAPAN NATAL",
+      "SALIB DINDING/GANTUNG BENEDICT'S",
+      "SALIB DINDING/GANTUNG BENEDICT'S MEDALI KAYU",
+      "SALIB DINDING/GANTUNG KAYU",
+      "SALIB DINDING/GANTUNG MOTIF MALTA",
+      "SALIB MEJA/DUDUK BENEDICT'S",
+      "SALIB MEJA/DUDUK BENEDICT'S MEDALI KAYU",
+      "SALIB MEJA/DUDUK KAYU",
+      "SALIB MEJA/DUDUK MOTIF MALTA",
+      "TEMPAT LILIN"
+    ]
+  },
+  "price_regression_and_audit": {
+    "selected_model": "gradient_boosting_regressor_v1",
+    "artifact_size_kb": 303.75,
+    "anomaly_log_threshold": 0.6,
+    "oof_q95_abs_log_error": 0.3346,
+    "model_comparison": [
+      {
+        "model_name": "dummy_median_baseline",
+        "best_params": {
+          "strategy": "median"
+        },
+        "cv_rmse_log": 1.4353,
+        "cv_r2_log": 0.0,
+        "inference_ms_per_sample": 0.01,
+        "test_metrics": {
+          "r2_log": -0.0772,
+          "r2_log_ci_95": [
+            -0.1214,
+            -0.0451
+          ],
+          "rmse_log": 1.5609,
+          "mae_log": 1.0444,
+          "mae_idr": 964927,
+          "mdae_idr": 53000,
+          "mape_pct": 78.88,
+          "within_25pct_rate": 15.69
+        }
+      },
+      {
+        "model_name": "ridge_regression_v1",
+        "best_params": {
+          "alpha": 0.25
+        },
+        "cv_rmse_log": 0.2101,
+        "cv_r2_log": 0.9759,
+        "inference_ms_per_sample": 0.0295,
+        "slice_r2_log_by_kategori": {
+          "PATUNG": 0.9772,
+          "SALIB": 0.9783
+        },
+        "test_metrics": {
+          "r2_log": 0.978,
+          "r2_log_ci_95": [
+            0.9683,
+            0.9858
+          ],
+          "rmse_log": 0.2232,
+          "mae_log": 0.108,
+          "mae_idr": 228478,
+          "mdae_idr": 4419,
+          "mape_pct": 11.09,
+          "within_25pct_rate": 89.14
+        }
+      },
+      {
+        "model_name": "random_forest_regressor_v1",
+        "best_params": {
+          "max_depth": 28,
+          "min_samples_leaf": 1,
+          "n_estimators": 180
+        },
+        "cv_rmse_log": 0.2271,
+        "cv_r2_log": 0.9725,
+        "inference_ms_per_sample": 0.0739,
+        "slice_r2_log_by_kategori": {
+          "PATUNG": 0.9579,
+          "SALIB": 0.9839
+        },
+        "test_metrics": {
+          "r2_log": 0.9641,
+          "r2_log_ci_95": [
+            0.944,
+            0.9803
+          ],
+          "rmse_log": 0.2851,
+          "mae_log": 0.0973,
+          "mae_idr": 119668,
+          "mdae_idr": 1214,
+          "mape_pct": 8.52,
+          "within_25pct_rate": 90.0
+        }
+      },
+      {
+        "model_name": "gradient_boosting_regressor_v1",
+        "best_params": {
+          "learning_rate": 0.12,
+          "max_depth": 6,
+          "n_estimators": 260,
+          "subsample": 0.85
+        },
+        "cv_rmse_log": 0.1804,
+        "cv_r2_log": 0.9822,
+        "inference_ms_per_sample": 0.0346,
+        "slice_r2_log_by_kategori": {
+          "PATUNG": 0.9698,
+          "SALIB": 0.99
+        },
+        "test_metrics": {
+          "r2_log": 0.9745,
+          "r2_log_ci_95": [
+            0.9601,
+            0.9864
+          ],
+          "rmse_log": 0.24,
+          "mae_log": 0.096,
+          "mae_idr": 153780,
+          "mdae_idr": 3434,
+          "mape_pct": 9.01,
+          "within_25pct_rate": 92.24
+        }
+      }
+    ],
+    "ds_excluded_audit_validation": [
+      {
+        "product_uid": "PRD-0365",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.9763,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 112500,
+        "estimated_fair_price_idr": 117000,
+        "fair_range_idr": [
+          64000,
+          213500
+        ],
+        "log_price_deviation": -0.0396,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-0366",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.9923,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 75000,
+        "estimated_fair_price_idr": 76500,
+        "fair_range_idr": [
+          42000,
+          139000
+        ],
+        "log_price_deviation": -0.017,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-0516",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.9746,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 240000,
+        "estimated_fair_price_idr": 197500,
+        "fair_range_idr": [
+          108500,
+          360000
+        ],
+        "log_price_deviation": 0.1945,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-0517",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.9922,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 196500,
+        "estimated_fair_price_idr": 183500,
+        "fair_range_idr": [
+          100500,
+          334000
+        ],
+        "log_price_deviation": 0.0693,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-0565",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.9822,
+        "ds_exclude_reason": "MISSING_HARGA",
+        "recorded_price_idr": null,
+        "estimated_fair_price_idr": 89000,
+        "fair_range_idr": [
+          48500,
+          162000
+        ],
+        "log_price_deviation": null,
+        "ai_audit_flag": "MISSING_PRICE_ESTIMATED"
+      },
+      {
+        "product_uid": "PRD-0566",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.985,
+        "ds_exclude_reason": "DUPLICATE_NAMA_CONFLICT_HARGA",
+        "recorded_price_idr": 61500,
+        "estimated_fair_price_idr": 79500,
+        "fair_range_idr": [
+          43500,
+          144500
+        ],
+        "log_price_deviation": -0.2538,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-0613",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG MARIA",
+        "sub_kategori_confidence": 0.985,
+        "ds_exclude_reason": "DUPLICATE_NAMA_CONFLICT_HARGA",
+        "recorded_price_idr": 86500,
+        "estimated_fair_price_idr": 79500,
+        "fair_range_idr": [
+          43500,
+          144500
+        ],
+        "log_price_deviation": 0.0873,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-1312",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG KELUARGA KUDUS",
+        "sub_kategori_confidence": 0.9858,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 44000,
+        "estimated_fair_price_idr": 28000,
+        "fair_range_idr": [
+          15500,
+          50500
+        ],
+        "log_price_deviation": 0.4586,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-1314",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG KELUARGA KUDUS",
+        "sub_kategori_confidence": 0.9871,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 44000,
+        "estimated_fair_price_idr": 28000,
+        "fair_range_idr": [
+          15500,
+          50500
+        ],
+        "log_price_deviation": 0.4586,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-1315",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PATUNG KELUARGA KUDUS",
+        "sub_kategori_confidence": 0.9874,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 44000,
+        "estimated_fair_price_idr": 28000,
+        "fair_range_idr": [
+          15500,
+          50500
+        ],
+        "log_price_deviation": 0.4586,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-1622",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PERLENGKAPAN NATAL",
+        "sub_kategori_confidence": 0.9888,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 25500,
+        "estimated_fair_price_idr": 54500,
+        "fair_range_idr": [
+          30000,
+          99000
+        ],
+        "log_price_deviation": -0.7564,
+        "ai_audit_flag": "UNDERPRICED_TYPO_RISK"
+      },
+      {
+        "product_uid": "PRD-1624",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PERLENGKAPAN NATAL",
+        "sub_kategori_confidence": 0.9892,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 25500,
+        "estimated_fair_price_idr": 27000,
+        "fair_range_idr": [
+          15000,
+          49500
+        ],
+        "log_price_deviation": -0.0609,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-1625",
+        "kategori": "PATUNG",
+        "predicted_sub_kategori": "PERLENGKAPAN NATAL",
+        "sub_kategori_confidence": 0.9893,
+        "ds_exclude_reason": "DUPLICATE_KODE_CONFLICT_NAME_AND_PRICE",
+        "recorded_price_idr": 25500,
+        "estimated_fair_price_idr": 27000,
+        "fair_range_idr": [
+          15000,
+          49500
+        ],
+        "log_price_deviation": -0.0609,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      },
+      {
+        "product_uid": "PRD-2207",
+        "kategori": "SALIB",
+        "predicted_sub_kategori": "SALIB DINDING/GANTUNG KAYU",
+        "sub_kategori_confidence": 0.9887,
+        "ds_exclude_reason": "OUTLIER_HARGA_TYPO_NON_500",
+        "recorded_price_idr": 53700,
+        "estimated_fair_price_idr": 520000,
+        "fair_range_idr": [
+          285500,
+          947500
+        ],
+        "log_price_deviation": -2.2706,
+        "ai_audit_flag": "UNDERPRICED_TYPO_RISK"
+      },
+      {
+        "product_uid": "PRD-2630",
+        "kategori": "SALIB",
+        "predicted_sub_kategori": "SALIB DINDING/GANTUNG BENEDICT'S MEDALI KAYU",
+        "sub_kategori_confidence": 0.9887,
+        "ds_exclude_reason": "DUPLICATE_NAMA_SAME_PRICE",
+        "recorded_price_idr": 137000,
+        "estimated_fair_price_idr": 130500,
+        "fair_range_idr": [
+          71500,
+          238000
+        ],
+        "log_price_deviation": 0.0479,
+        "ai_audit_flag": "WITHIN_FAIR_RANGE_CHECK_DUPLICATE"
+      }
+    ]
+  }
+}
