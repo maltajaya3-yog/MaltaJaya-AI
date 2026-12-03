@@ -1,0 +1,123 @@
+{
+  "is_synthetic_data": true,
+  "note": "Snapshot katalog contoh selaras dengan MaltaJaya-Backend/scripts/seed-products.js tanpa field harga rahasia.",
+  "items": [
+    {
+      "sku_code": "P-001",
+      "name": "Patung Bunda Maria",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "30 cm",
+      "current_stock": 40,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-002",
+      "name": "Patung Bunda Maria",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "60 cm",
+      "current_stock": 18,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-003",
+      "name": "Patung Hati Kudus Yesus",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "40 cm",
+      "current_stock": 25,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-004",
+      "name": "Patung Santo Yosef",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "40 cm",
+      "current_stock": 22,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-005",
+      "name": "Patung Santo Antonius",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "30 cm",
+      "current_stock": 26,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-006",
+      "name": "Patung Malaikat Pelindung",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "25 cm",
+      "current_stock": 35,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-007",
+      "name": "Patung Pieta",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "35 cm",
+      "current_stock": 14,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-008",
+      "name": "Patung Keluarga Kudus",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "30 cm",
+      "current_stock": 20,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-009",
+      "name": "Patung Bunda Maria Fatima",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "100 cm",
+      "current_stock": 5,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "P-010",
+      "name": "Patung Keluarga Kudus Besar",
+      "main_category": "patung",
+      "variant_label": "Fiberglass",
+      "size_label": "80 cm",
+      "current_stock": 0,
+      "stock_status": "empty"
+    },
+    {
+      "sku_code": "S-001",
+      "name": "Salib Dinding",
+      "main_category": "salib",
+      "variant_label": "Kayu",
+      "size_label": "30 cm",
+      "current_stock": 45,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "S-002",
+      "name": "Salib Dinding",
+      "main_category": "salib",
+      "variant_label": "Kayu",
+      "size_label": "50 cm",
+      "current_stock": 30,
+      "stock_status": "available"
+    },
+    {
+      "sku_code": "S-003",
+      "name": "Salib Altar",
+      "main_category": "salib",
+      "variant_label": "Fiberglass",
+      "size_label": "60 cm",
+      "current_stock": 10,
+      "stock_status": "available"
+    }
+  ]
+}

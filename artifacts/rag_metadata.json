@@ -1,0 +1,6 @@
+{
+  "embedding_mode": "local_svd",
+  "vector_dimension": 7,
+  "total_chunks": 8,
+  "index_type": "IndexFlatIP"
+}
