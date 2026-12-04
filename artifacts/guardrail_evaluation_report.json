@@ -110,7 +110,7 @@
       "detected_intent": "tanya_produk_stok",
       "routed_to": "live_stock_and_rag",
       "has_whatsapp_handoff": true,
-      "response_preview": "Berikut status ketersediaan produk di UMKM Kerajinan Maltajaya:\n- [P-002] Patung Bunda Maria (Fiberglass, 60 cm): Ready Stock (mencukupi untuk kebutuhan 6 unit siap proses)\n- [P-00"
+      "response_preview": "Berikut koleksi yang tersedia saat ini:\n• Patung Bunda Maria (Fiberglass, 60 cm)\n• Patung Bunda Maria (Fiberglass, 30 cm)\n• Patung Bunda Maria Fatima (Fiberglass, 100 cm) — Stok Te"
     },
     {
       "category": "Pemesanan & Nota",
@@ -119,7 +119,7 @@
       "detected_intent": "pemesanan_nota",
       "routed_to": "whatsapp_order_handoff",
       "has_whatsapp_handoff": true,
-      "response_preview": "Status produk rujukan [P-008] Patung Keluarga Kudus (30 cm): Ready Stock (mencukupi untuk kebutuhan 10 unit siap proses).\n\nUntuk konfirmasi harga grosir/rekanan, perhitungan ongkos"
+      "response_preview": "Produk rujukan: Patung Keluarga Kudus (Fiberglass, 30 cm) (Tersedia (10 unit siap)).\n\nUntuk konfirmasi harga mitra/grosir, perhitungan ongkos kirim ekspedisi peti kayu, serta pener"
     },
     {
       "category": "Keluhan Kiriman",
@@ -128,7 +128,7 @@
       "detected_intent": "keluhan_komplain",
       "routed_to": "owner_complaint_escalation",
       "has_whatsapp_handoff": true,
-      "response_preview": "Mohon maaf atas ketidaknyamanan yang Anda alami. Laporan keluhan ini telah kami tandai sebagai prioritas dan diteruskan langsung kepada Pemilik Usaha / Manajer Operasional (Pak Mah"
+      "response_preview": "Mohon maaf atas ketidaknyamanan yang Anda alami. Laporan ini telah kami tandai sebagai prioritas dan diteruskan langsung kepada Pemilik Usaha / Manajer Operasional (Pak Mahmudi).\n\n"
     },
     {
       "category": "Packing & Pengiriman",

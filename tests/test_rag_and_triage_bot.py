@@ -49,7 +49,23 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
         stock_service=stock_svc,
     )
 
-    # 1. Cek stok menerapkan stock banding tanpa membocorkan harga maupun angka gudang mentah
+    # 1. Cek stok spesifik ("ada patung yesus apa aja") hanya mengembalikan produk Yesus,
+    #    format bersih tanpa kode SKU [P-xxx], tanpa URL wa.me mentah di dalam teks jawaban
+    yesus_res = orch.handle_query(
+        "ada patung yesus apa aja",
+        settings=cfg,
+    )
+    assert yesus_res.refused_out_of_context is False
+    assert yesus_res.routed_to == "live_stock_and_rag"
+    assert len(yesus_res.matched_products) == 1
+    assert "Patung Hati Kudus Yesus (Fiberglass, 40 cm)" in yesus_res.answer
+    assert "Bunda Maria" not in yesus_res.answer
+    assert "Santo Yosef" not in yesus_res.answer
+    assert "[P-" not in yesus_res.answer
+    assert "https://wa.me/" not in yesus_res.answer
+    assert yesus_res.whatsapp_handoff_url is not None
+    assert "https://wa.me/6281234567890" in yesus_res.whatsapp_handoff_url
+
     stock_res = orch.handle_query(
         "Apakah Patung Bunda Maria 60 cm ready stok untuk 6 unit?",
         settings=cfg,
@@ -58,6 +74,7 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
     assert stock_res.routed_to == "live_stock_and_rag"
     assert stock_res.whatsapp_handoff_url is not None
     assert "https://wa.me/6281234567890" in stock_res.whatsapp_handoff_url
+    assert "https://wa.me/" not in stock_res.answer
     assert len(stock_res.matched_products) >= 1
     assert "450.000" not in stock_res.answer
 

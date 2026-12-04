@@ -14,6 +14,7 @@ class MatchedProductItem(BaseModel):
     name: str
     variant_label: str
     size_label: str
+    display_label: Optional[str] = None
     availability_band: str
     availability_text: str
 

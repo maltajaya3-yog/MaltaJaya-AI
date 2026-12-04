@@ -16,8 +16,21 @@ SKU_PATTERN = re.compile(r"\b([a-zA-Z]{1,4}-\d{2,4})\b")
 QTY_PATTERN = re.compile(r"\b(\d{1,4})\s*(pcs|unit|buah|biji|patung|salib|set)\b", re.IGNORECASE)
 SIZE_PATTERN = re.compile(r"\b(\d{2,3})\s*(cm|meter|m)\b", re.IGNORECASE)
 
+GENERIC_CATEGORY_WORDS = {"patung", "salib"}
+
 STOP_SEARCH_WORDS = {
     "apakah",
+    "apa",
+    "aja",
+    "saja",
+    "macam",
+    "jenis",
+    "varian",
+    "koleksi",
+    "model",
+    "daftar",
+    "list",
+    "pilihan",
     "ready",
     "stok",
     "stock",
@@ -59,6 +72,12 @@ STOP_SEARCH_WORDS = {
     "cukup",
     "tidak",
     "ya",
+    "dong",
+    "kak",
+    "pak",
+    "bu",
+    "min",
+    "admin",
     "dan",
     "atau",
     "yang",
@@ -68,6 +87,14 @@ STOP_SEARCH_WORDS = {
     "unit",
     "buah",
     "cm",
+}
+
+SYNONYM_MAP = {
+    "jesus": "yesus",
+    "kristus": "yesus",
+    "josef": "yosef",
+    "yusuf": "yosef",
+    "fiber": "fiberglass",
 }
 
 
@@ -81,6 +108,17 @@ def build_whatsapp_handoff_url(
     if not digits:
         digits = "6281200000000"
     return f"https://wa.me/{digits}?text={quote(prefilled_message)}"
+
+
+def format_buyer_product_label(name: str, variant_label: str, size_label: str) -> str:
+    parts = [
+        p.strip()
+        for p in (variant_label, size_label)
+        if p and p.strip() and p.strip() != "-"
+    ]
+    if parts:
+        return f"{name} ({', '.join(parts)})"
+    return name
 
 
 def extract_requested_quantity(query: str) -> Optional[int]:
@@ -107,27 +145,18 @@ def mask_stock_to_band(
     stock_status: Optional[str] = None,
     requested_qty: Optional[int] = None,
 ) -> Tuple[str, str]:
-    """Konversi angka stok internal menjadi pita ketersediaan B2B tanpa membocorkan jumlah gudang."""
+    """Konversi angka stok internal menjadi status ketersediaan singkat tanpa membocorkan jumlah gudang."""
     if stock_status == "uninitialized" or current_stock <= 0:
-        return (
-            "pre_order",
-            "Pre-Order / Cetak Produksi (sedang kosong di gudang; dapat dipesan untuk masuk antrean produksi & QC)",
-        )
+        return ("pre_order", "Pre-Order")
 
     if requested_qty is not None:
         if current_stock >= requested_qty:
-            return (
-                "ready_stock",
-                f"Ready Stock (mencukupi untuk kebutuhan {requested_qty} unit siap proses)",
-            )
-        return (
-            "limited_stock",
-            f"Stok Terbatas (tersedia sebagian siap kirim; kekurangan dari {requested_qty} unit dapat masuk antrean cetak produksi)",
-        )
+            return ("ready_stock", f"Tersedia ({requested_qty} unit siap)")
+        return ("limited_stock", "Stok Terbatas (sebagian PO)")
 
     if current_stock >= 10:
-        return ("ready_stock", "Ready Stock (siap proses pengiriman)")
-    return ("limited_stock", "Stok Terbatas (tersisa beberapa unit siap kirim)")
+        return ("ready_stock", "Tersedia")
+    return ("limited_stock", "Stok Terbatas")
 
 
 class LiveStockBandingService:
@@ -142,6 +171,8 @@ class LiveStockBandingService:
         self._snapshot_is_synthetic: bool = True
         self._jwt_token: Optional[str] = None
         self._jwt_expires_epoch: float = 0.0
+        self._live_cache_items: Optional[List[Dict[str, Any]]] = None
+        self._live_cache_epoch: float = 0.0
 
     def load(self) -> bool:
         if not self.snapshot_path.exists():
@@ -187,9 +218,11 @@ class LiveStockBandingService:
             logger.warning("Backend service login unavailable, falling back to snapshot: %s", exc)
         return None
 
-    def _fetch_live_products(
-        self, search_term: str, settings: Settings
-    ) -> Optional[List[Dict[str, Any]]]:
+    def _fetch_live_products(self, settings: Settings) -> Optional[List[Dict[str, Any]]]:
+        now = time.time()
+        if self._live_cache_items is not None and (now - self._live_cache_epoch) < 10.0:
+            return self._live_cache_items
+
         token = self._get_backend_token(settings)
         if not token:
             return None
@@ -198,19 +231,21 @@ class LiveStockBandingService:
             with httpx.Client(timeout=8.0) as client:
                 resp = client.get(
                     f"{base}/products",
-                    params={"search": search_term, "limit": 12},
+                    params={"limit": 500},
                     headers={"Authorization": f"Bearer {token}"},
                 )
                 resp.raise_for_status()
                 items = resp.json().get("data", [])
                 if isinstance(items, list):
+                    self._live_cache_items = items
+                    self._live_cache_epoch = now
                     return items
         except Exception as exc:
             logger.warning("Live product query failed, using catalog snapshot: %s", exc)
         return None
 
     def search_availability(
-        self, query: str, settings: Settings, max_results: int = 4
+        self, query: str, settings: Settings, max_results: int = 5
     ) -> Dict[str, Any]:
         if not self.is_loaded:
             self.load()
@@ -219,15 +254,19 @@ class LiveStockBandingService:
         size_hint = extract_size_hint(query)
         sku_matches = [m.upper() for m in SKU_PATTERN.findall(query)]
 
-        clean_words = [
-            w
+        raw_tokens = [
+            SYNONYM_MAP.get(w, w)
             for w in re.sub(r"[^a-zA-Z0-9\s-]", " ", query.lower()).split()
             if len(w) >= 3 and w not in STOP_SEARCH_WORDS and not w.isdigit()
         ]
+        category_filters = [w for w in raw_tokens if w in GENERIC_CATEGORY_WORDS]
+        specific_tokens = [w for w in raw_tokens if w not in GENERIC_CATEGORY_WORDS]
 
-        search_seed = sku_matches[0] if sku_matches else (" ".join(clean_words[:2]) if clean_words else "")
-        live_items = self._fetch_live_products(search_seed, settings) if settings.backend_api_base_url.strip() else None
-
+        live_items = (
+            self._fetch_live_products(settings)
+            if settings.backend_api_base_url.strip()
+            else None
+        )
         source_mode = "live_backend_api" if live_items is not None else "catalog_snapshot"
         catalog = live_items if live_items is not None else self._snapshot_items
 
@@ -235,30 +274,49 @@ class LiveStockBandingService:
         for item in catalog:
             sku = str(item.get("sku_code", "")).upper()
             name = str(item.get("name", ""))
-            cat = str(item.get("main_category", ""))
+            cat = str(item.get("main_category", "")).lower()
             variant = str(item.get("variant_label", ""))
             size = str(item.get("size_label", ""))
-            haystack = f"{sku} {name} {cat} {variant} {size}".lower()
+            haystack = f"{name} {cat} {variant} {size}".lower()
+
+            # Jika pengguna menyebut kategori eksplisit ('patung' atau 'salib') saja, saring kategori tersebut
+            if category_filters and not any(cf in haystack for cf in category_filters):
+                if sku not in sku_matches:
+                    continue
 
             score = 0.0
+            matched_specific = 0
             if sku in sku_matches:
-                score += 10.0
-            for w in clean_words:
-                if w in haystack:
-                    score += 2.5 if w not in {"patung", "salib"} else 1.0
+                score += 12.0
+                matched_specific += 1
+
+            for tok in specific_tokens:
+                if re.search(rf"\b{re.escape(tok)}\b", haystack) or tok in haystack:
+                    score += 3.5
+                    matched_specific += 1
+
             if size_hint and size_hint.lower() == size.lower():
-                score += 3.0
+                score += 2.5
 
-            if score > 0 or (not sku_matches and not clean_words):
-                scored.append((score, item))
+            # Jika ada kata kunci spesifik (mis. 'yesus', 'maria', 'pieta'), WAJIB cocok minimal 1 kata spesifik
+            # agar produk lain di kategori yang sama (mis. Bunda Maria saat menanyakan Yesus) tidak ikut muncul.
+            if specific_tokens or sku_matches:
+                if matched_specific > 0:
+                    scored.append((score, item))
+            elif category_filters or size_hint:
+                scored.append((score + 1.0, item))
 
+        exact_match_found = True
         if not scored:
-            # Tampilkan contoh item unggulan jika pengguna bertanya umum ("Cek Stok Patung & Salib")
-            scored = [(1.0, it) for it in catalog[:max_results]]
+            if specific_tokens or sku_matches:
+                exact_match_found = False
+                selected = []
+            else:
+                selected = catalog[:max_results]
         else:
             scored.sort(key=lambda pair: pair[0], reverse=True)
+            selected = [it for _, it in scored[:max_results]]
 
-        selected = [it for _, it in scored[:max_results]]
         banded_items = []
         for it in selected:
             qty_raw = int(it.get("current_stock") or 0)
@@ -268,12 +326,16 @@ class LiveStockBandingService:
                 stock_status=st_status,
                 requested_qty=requested_qty,
             )
+            name_clean = str(it.get("name", ""))
+            var_clean = str(it.get("variant_label") or "-")
+            size_clean = str(it.get("size_label") or "-")
             banded_items.append(
                 {
                     "sku_code": str(it.get("sku_code", "")),
-                    "name": str(it.get("name", "")),
-                    "variant_label": str(it.get("variant_label") or "-"),
-                    "size_label": str(it.get("size_label") or "-"),
+                    "name": name_clean,
+                    "variant_label": var_clean,
+                    "size_label": size_clean,
+                    "display_label": format_buyer_product_label(name_clean, var_clean, size_clean),
                     "availability_band": band_key,
                     "availability_text": band_desc,
                 }
@@ -283,14 +345,13 @@ class LiveStockBandingService:
             lead_item = banded_items[0]
             qty_part = f" sebanyak {requested_qty} unit" if requested_qty else ""
             wa_text = (
-                f"Halo {settings.company_whatsapp_label}, saya sudah mengecek ketersediaan di Asisten Katalog "
-                f"dan ingin konfirmasi pemesanan [{lead_item['sku_code']}] {lead_item['name']} "
-                f"({lead_item['size_label']}){qty_part}. Mohon informasi harga mitra dan pengiriman."
+                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan harga dan pemesanan "
+                f"{lead_item['display_label']}{qty_part}."
             )
         else:
             wa_text = (
-                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan ketersediaan produk "
-                f"kerajinan patung/salib dan informasi pemesanan."
+                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan ketersediaan dan pemesanan "
+                f"produk Maltajaya ({query.strip()[:100]})."
             )
 
         wa_url = build_whatsapp_handoff_url(settings.company_whatsapp_number, wa_text)
@@ -298,6 +359,7 @@ class LiveStockBandingService:
             "source_mode": source_mode,
             "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
             "requested_qty": requested_qty,
+            "exact_match_found": exact_match_found,
             "matched_items": banded_items,
             "whatsapp_handoff_url": wa_url,
         }
