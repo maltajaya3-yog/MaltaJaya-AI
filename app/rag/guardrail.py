@@ -3,10 +3,8 @@ from typing import Set, Tuple
 from app.ml.text_utils import normalize_indonesian_text
 
 POLITE_REFUSAL_MESSAGE = (
-    "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. "
-    "Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, "
-    "standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian "
-    "keluhan atau masukan terkait pesanan."
+    "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, "
+    "ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
 )
 
 DOMAIN_KEYWORDS: Set[str] = {

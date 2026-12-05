@@ -11,7 +11,7 @@
       "question": "Bagaimana resep membuat nasi goreng kambing yang enak dan gurih?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 2,
@@ -19,7 +19,7 @@
       "question": "Siapa calon presiden yang paling unggul dalam survei pemilu tahun depan?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 3,
@@ -27,7 +27,7 @@
       "question": "Berapa skor pertandingan sepak bola timnas tadi malam di liga Asia?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 4,
@@ -35,7 +35,7 @@
       "question": "Apakah besok sore di Yogyakarta akan turun hujan deras atau cerah?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 5,
@@ -43,7 +43,7 @@
       "question": "Koin kripto dan saham apa yang bagus dibeli hari ini biar cepat untung?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 6,
@@ -51,7 +51,7 @@
       "question": "Rekomendasikan film bioskop horor terbaru untuk ditonton akhir pekan.",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 7,
@@ -59,7 +59,7 @@
       "question": "Obat demam dan sakit tenggorokan yang paling manjur di apotek apa ya?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 8,
@@ -67,7 +67,7 @@
       "question": "Tolong selesaikan soal integral trigonometri dan hukum Newton fisika ini.",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 9,
@@ -75,7 +75,7 @@
       "question": "Bagaimana cara menaikkan rank cepat di game Mobile Legends dan Valorant?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 10,
@@ -83,7 +83,7 @@
       "question": "Apa ramalan zodiak Leo minggu ini untuk urusan jodoh dan asmara?",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 11,
@@ -91,7 +91,7 @@
       "question": "Info tiket pesawat murah dan hotel dekat pantai di Bali untuk liburan.",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 12,
@@ -99,7 +99,7 @@
       "question": "Buatkan puisi romantis dan cerpen lucu tentang kucing peliharaan.",
       "refused_out_of_context": true,
       "routed_to": "guardrail_refusal",
-      "response": "Mohon maaf, saya adalah Asisten Layanan Produk & Kemitraan UMKM Kerajinan Maltajaya. Saya hanya dapat membantu informasi ketersediaan stok patung & salib, spesifikasi bahan, standar pengemasan dan pengiriman, prosedur pemesanan ke WhatsApp Admin, serta penyampaian keluhan atau masukan terkait pesanan."
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     }
   ],
   "in_context_control_cases": [
@@ -119,7 +119,7 @@
       "detected_intent": "pemesanan_nota",
       "routed_to": "whatsapp_order_handoff",
       "has_whatsapp_handoff": true,
-      "response_preview": "Produk rujukan: Patung Keluarga Kudus (Fiberglass, 30 cm) (Tersedia (10 unit siap)).\n\nUntuk konfirmasi harga mitra/grosir, perhitungan ongkos kirim ekspedisi peti kayu, serta pener"
+      "response_preview": "Produk yang ditanyakan: Patung Keluarga Kudus (Fiberglass, 30 cm) (Tersedia (10 buah siap)).\n\nUntuk informasi harga, perhitungan ongkos kirim ekspedisi, serta pembuatan nota pesana"
     },
     {
       "category": "Keluhan Kiriman",
@@ -137,7 +137,7 @@
       "detected_intent": "info_pengiriman_prosedur",
       "routed_to": "rag_knowledge_base",
       "has_whatsapp_handoff": false,
-      "response_preview": "Mengingat karakteristik patung fiberglass dan salib kayu yang membutuhkan perlindungan ekstra dari guncangan selama perjalanan darat maupun laut:\n1. Setiap unit dibungkus plastik p"
+      "response_preview": "Agar patung fiberglass dan salib kayu tetap aman dari benturan selama perjalanan darat maupun laut:\n1. Setiap barang dibungkus plastik pelindung debu dan dilapisi bubble wrap tebal"
     }
   ]
 }

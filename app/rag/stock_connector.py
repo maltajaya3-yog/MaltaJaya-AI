@@ -85,6 +85,19 @@ STOP_SEARCH_WORDS = {
     "ke",
     "pcs",
     "unit",
+    "cara",
+    "langkah",
+    "prosedur",
+    "grosir",
+    "ecer",
+    "mitra",
+    "rekanan",
+    "langganan",
+    "gereja",
+    "paroki",
+    "pemesanan",
+    "pembelian",
+    "nota",
     "buah",
     "cm",
 }
@@ -147,12 +160,12 @@ def mask_stock_to_band(
 ) -> Tuple[str, str]:
     """Konversi angka stok internal menjadi status ketersediaan singkat tanpa membocorkan jumlah gudang."""
     if stock_status == "uninitialized" or current_stock <= 0:
-        return ("pre_order", "Pre-Order")
+        return ("pre_order", "Pesanan Cetak")
 
     if requested_qty is not None:
         if current_stock >= requested_qty:
-            return ("ready_stock", f"Tersedia ({requested_qty} unit siap)")
-        return ("limited_stock", "Stok Terbatas (sebagian PO)")
+            return ("ready_stock", f"Tersedia ({requested_qty} buah siap)")
+        return ("limited_stock", "Stok Terbatas")
 
     if current_stock >= 10:
         return ("ready_stock", "Tersedia")

@@ -89,7 +89,19 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
     assert "**" not in rag_res.answer
     assert not rag_res.answer.endswith("...")
     assert "08.00" in rag_res.answer
+    assert "A4" not in rag_res.answer
+    assert "B2B" not in rag_res.answer
     assert rag_res.whatsapp_handoff_url is None
+
+    # 2b. Pertanyaan cara pemesanan memberikan 3 langkah jelas tanpa istilah 'Nota A4'
+    order_res = orch.handle_query(
+        "Bagaimana cara memesan patung atau salib untuk toko maupun gereja?",
+        settings=cfg,
+    )
+    assert order_res.routed_to == "whatsapp_order_handoff"
+    assert "A4" not in order_res.answer
+    assert "1." in order_res.answer
+    assert order_res.whatsapp_handoff_url is not None
 
     # 3. Guardrail menolak pertanyaan luar konteks usaha
     ooc_res = orch.handle_query(

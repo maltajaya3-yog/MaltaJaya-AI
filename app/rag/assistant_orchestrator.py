@@ -20,13 +20,13 @@ from app.rag.stock_connector import (
 
 logger = logging.getLogger(__name__)
 
-STOCK_CONCIERGE_SYSTEM_PROMPT = """Anda adalah Asisten Layanan Katalog & Kemitraan B2B UMKM Kerajinan Maltajaya di Bantul.
-Jawab pertanyaan calon pembeli atau mitra toko berdasarkan DATA KETERSEDIAAN PRODUK dan DOKUMEN RUJUKAN yang diberikan.
+STOCK_CONCIERGE_SYSTEM_PROMPT = """Anda adalah pelayan katalog Kerajinan Maltajaya.
+Jawab pertanyaan pelanggan atau toko langganan berdasarkan DATA KETERSEDIAAN PRODUK dan DOKUMEN RUJUKAN yang diberikan.
 
 Aturan wajib:
-1. Gunakan Bahasa Indonesia yang sopan, ramah, ringkas, dan rapi (maksimal 90 kata).
-2. Tampilkan daftar produk secara bersih hanya berupa Nama Produk (Bahan, Ukuran) tanpa kode SKU internal seperti [P-001] dan tanpa menebak harga rupiah maupun angka jumlah stok gudang.
-3. JANGAN menulis URL mentah di dalam teks jawaban karena tombol WhatsApp sudah ditampilkan terpisah di bawah pesan.
+1. Gunakan Bahasa Indonesia sehari-hari yang sopan, hangat, sederhana, dan ringkas (hindari istilah teknis seperti B2B, real-time, atau Nota A4; cukup sebut nota pesanan).
+2. Tampilkan daftar produk secara bersih hanya berupa Nama Produk (Bahan, Ukuran) tanpa kode SKU internal seperti [P-001] dan tanpa menebak harga maupun jumlah stok gudang.
+3. JANGAN menulis URL mentah atau simbol Markdown (** atau *) di dalam teks jawaban.
 """
 
 
@@ -53,9 +53,9 @@ class PartnerAssistantOrchestrator:
     ) -> tuple[str, str, bool]:
         if not matched and not exact_match_found:
             no_match_text = (
-                "Saat ini varian spesifik tersebut belum tercantum pada stok siap kirim kami, "
-                "namun dapat dipesan melalui skema Pre-Order / cetak produksi khusus.\n\n"
-                f"Silakan tekan tombol WhatsApp di bawah untuk konsultasi ukuran dan estimasi pengerjaan bersama {settings.company_whatsapp_label}."
+                "Saat ini barang tersebut sedang belum tersedia di stok siap kirim, "
+                "tetapi tetap bisa kami buatkan melalui pesanan cetak di bengkel produksi.\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah untuk menanyakan ukuran dan lama pengerjaan bersama {settings.company_whatsapp_label}."
             )
             return no_match_text, "live_stock_deterministic", False
 
@@ -63,7 +63,7 @@ class PartnerAssistantOrchestrator:
         for m in matched:
             label = m.get("display_label") or f"{m['name']} ({m['variant_label']}, {m['size_label']})"
             if m.get("availability_band") == "pre_order":
-                lines.append(f"• {label} — Pre-Order")
+                lines.append(f"• {label} — Pesanan Cetak")
             elif m.get("availability_band") == "limited_stock":
                 lines.append(f"• {label} — Stok Terbatas")
             else:
@@ -191,22 +191,35 @@ class PartnerAssistantOrchestrator:
                 ],
             )
 
-        # 3. Niat Pemesanan / Harga Grosir / Nota -> Kualifikasi Stok + Handoff Konversi WhatsApp
+        # 3. Niat Pemesanan / Harga / Nota -> Panduan Singkat + Tombol WhatsApp Admin
         if intent == "pemesanan_nota":
             stock_info = self.stock_service.search_availability(clean_q, settings=settings, max_results=3)
             wa_url = stock_info["whatsapp_handoff_url"]
             matched = stock_info["matched_items"]
-            item_summary = ""
-            if matched:
-                top_m = matched[0]
-                label = top_m.get("display_label") or f"{top_m['name']} ({top_m['size_label']})"
-                item_summary = f"Produk rujukan: {label} ({top_m['availability_text']}).\n\n"
+            exact_found = bool(stock_info.get("exact_match_found", False))
 
-            answer_text = (
-                f"{item_summary}"
-                "Untuk konfirmasi harga mitra/grosir, perhitungan ongkos kirim ekspedisi peti kayu, "
-                "serta penerbitan Nota A4 resmi, silakan lanjutkan melalui tombol WhatsApp di bawah."
-            )
+            # Jika penanya menanyakan cara/prosedur memesan secara umum tanpa menyebut produk spesifik
+            is_how_to_order = any(w in clean_q.lower() for w in ("bagaimana", "gimana", "cara", "prosedur", "langkah"))
+            if is_how_to_order and (not exact_found or len(matched) > 1):
+                answer_text = (
+                    "Cara pemesanan produk di Maltajaya:\n"
+                    "1. Sampaikan nama patung atau salib beserta ukuran dan jumlah yang dibutuhkan.\n"
+                    "2. Admin akan menginformasikan rincian harga, ongkos kirim, serta pilihan pembayaran (tunai atau tempo bagi toko langganan).\n"
+                    "3. Setelah disepakati, pesanan langsung dibuatkan nota resmi untuk segera dikemas dan dikirim.\n\n"
+                    f"Silakan tekan tombol WhatsApp di bawah untuk langsung terhubung dengan {settings.company_whatsapp_label}."
+                )
+            else:
+                item_summary = ""
+                if matched and exact_found:
+                    top_m = matched[0]
+                    label = top_m.get("display_label") or f"{top_m['name']} ({top_m['size_label']})"
+                    item_summary = f"Produk yang ditanyakan: {label} ({top_m['availability_text']}).\n\n"
+
+                answer_text = (
+                    f"{item_summary}"
+                    "Untuk informasi harga, perhitungan ongkos kirim ekspedisi, "
+                    f"serta pembuatan nota pesanan, silakan lanjutkan melalui tombol WhatsApp {settings.company_whatsapp_label} di bawah."
+                )
             return AssistantQueryResult(
                 query=clean_q,
                 refused_out_of_context=False,

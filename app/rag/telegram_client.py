@@ -14,25 +14,25 @@ logger = logging.getLogger(__name__)
 
 PERSISTENT_MENU_KEYBOARD: Dict[str, Any] = {
     "keyboard": [
-        [{"text": "Cek Stok Patung & Salib"}, {"text": "Cara Pesan & WhatsApp Admin"}],
-        [{"text": "Info Packing & Pengiriman"}, {"text": "Sampaikan Keluhan / Masukan"}],
+        [{"text": "Cek Stok Patung & Salib"}, {"text": "Cara Pemesanan"}],
+        [{"text": "Info Pengemasan & Kiriman"}, {"text": "Sampaikan Keluhan"}],
     ],
     "resize_keyboard": True,
     "is_persistent": True,
 }
 
 WELCOME_TEXT = (
-    "Selamat datang di Asisten Layanan Katalog & Kemitraan UMKM Kerajinan Maltajaya (Bantul).\n\n"
-    "Silakan tekan tombol menu di bagian bawah layar atau ketik langsung kebutuhan Anda:\n"
-    "1. Cek Stok Patung & Salib: Cek ketersediaan instan (contoh ketik: Apakah Patung Bunda Maria 60 cm ready 6 unit?).\n"
-    "2. Cara Pesan & WhatsApp Admin: Panduan pemesanan mitra toko/gereja dan tautan langsung ke WhatsApp Admin.\n"
-    "3. Info Packing & Pengiriman: Standar peti kayu luar kota/pulau dan estimasi cetak pre-order.\n"
-    "4. Sampaikan Keluhan / Masukan: Laporkan kendala kiriman agar langsung diteruskan ke pemilik usaha."
+    "Selamat datang di Layanan Katalog Kerajinan Maltajaya.\n\n"
+    "Silakan tekan tombol menu di bawah layar atau ketik langsung pertanyaan Anda:\n"
+    "1. Cek Stok Patung & Salib: Contoh ketik 'Apakah Patung Bunda Maria 60 cm tersedia 5 buah?'\n"
+    "2. Cara Pemesanan: Langkah memesan untuk toko rohani, gereja, atau pribadi.\n"
+    "3. Info Pengemasan & Kiriman: Pengamanan peti kayu luar kota/pulau dan jadwal pengiriman.\n"
+    "4. Sampaikan Keluhan: Laporkan kendala kiriman agar langsung dibantu pemilik usaha."
 )
 
 COMPLAINT_PROMPT_TEXT = (
-    "Silakan ketik rincian keluhan atau masukan Anda (misalnya kondisi peti, nama patung/salib, "
-    "atau keterlambatan ekspedisi).\n\n"
+    "Silakan ketik rincian kendala atau masukan Anda (misalnya kondisi peti, nama patung/salib, "
+    "atau keterlambatan kiriman).\n\n"
     "Contoh:\n"
     "Komplain kiriman ke Surabaya, ada Patung Bunda Maria 60 cm yang retak saat peti dibuka."
 )
@@ -125,7 +125,7 @@ class TelegramBotHandler:
                 "reply_preview": WELCOME_TEXT[:200],
             }
 
-        if text_raw == "Sampaikan Keluhan / Masukan":
+        if text_raw in {"Sampaikan Keluhan / Masukan", "Sampaikan Keluhan"}:
             await send_telegram_message(
                 cfg.telegram_bot_token,
                 int(chat_id),
