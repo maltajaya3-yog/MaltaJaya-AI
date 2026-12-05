@@ -108,7 +108,11 @@ def is_pure_greeting_or_thanks(query: str) -> Tuple[bool, str]:
     return False, ""
 
 
-def check_operational_context(query: str, has_active_context: bool = False) -> Tuple[bool, str]:
+def check_operational_context(
+    query: str,
+    has_active_context: bool = False,
+    extra_domain_words: Set[str] | None = None,
+) -> Tuple[bool, str]:
     """Validasi apakah pesan relevan dengan produk, harga, stok, custom, pengiriman, atau keluhan Maltajaya."""
     raw_str = str(query or "")
     normalized = normalize_indonesian_text(raw_str)
@@ -126,7 +130,8 @@ def check_operational_context(query: str, has_active_context: bool = False) -> T
         tokens = tokens - {"kota"}
 
     has_sku_or_size = bool(SKU_INLINE_RE.search(raw_str) or SIZE_INLINE_RE.search(raw_str))
-    domain_hits = tokens.intersection(DOMAIN_KEYWORDS)
+    effective_domain = DOMAIN_KEYWORDS | extra_domain_words if extra_domain_words else DOMAIN_KEYWORDS
+    domain_hits = tokens.intersection(effective_domain)
     ooc_hits = tokens.intersection(OUT_OF_CONTEXT_KEYWORDS)
     if tokens.intersection({"tahan", "kuat", "awet", "aman", "luar", "outdoor", "pengiriman", "kirim", "peti"}):
         ooc_hits = ooc_hits - {"hujan"}

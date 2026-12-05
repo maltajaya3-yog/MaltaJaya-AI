@@ -614,10 +614,14 @@ class PartnerAssistantOrchestrator:
                 whatsapp_handoff_url=None,
             )
 
-        catalog_vocab = self.stock_service._extract_catalog_vocabulary(self.stock_service._snapshot_items)
+        catalog_vocab = self.stock_service.get_catalog_vocabulary(settings)
         prior_ctx = self._extract_prior_context(history, catalog_vocab)
 
-        in_context, _ = check_operational_context(clean_q, has_active_context=bool(prior_ctx["has_context"]))
+        in_context, _ = check_operational_context(
+            clean_q,
+            has_active_context=bool(prior_ctx["has_context"]),
+            extra_domain_words=catalog_vocab,
+        )
         if not in_context:
             return AssistantQueryResult(
                 query=clean_q,

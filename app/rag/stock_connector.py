@@ -384,6 +384,17 @@ class LiveStockBandingService:
             logger.warning("Live product query failed, using catalog snapshot: %s", exc)
         return None
 
+    def get_catalog_vocabulary(self, settings: Settings) -> Set[str]:
+        if not self.is_loaded:
+            self.load()
+        live_items = (
+            self._fetch_live_products(settings)
+            if settings.backend_api_base_url.strip()
+            else None
+        )
+        raw_catalog = live_items if live_items is not None else self._snapshot_items
+        return self._extract_catalog_vocabulary(raw_catalog)
+
     def search_availability(
         self, query: str, settings: Settings, max_results: int = 12
     ) -> Dict[str, Any]:
