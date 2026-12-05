@@ -253,6 +253,7 @@ def test_greetings_thanks_and_complaint_escalations(orchestrator, cfg, query, ex
         "siapa presiden yang menang pemilu tahun depan?",
         "skor sepak bola timnas tadi malam berapa?",
         "apakah besok sore bakal turun hujan deras?",
+        "Apakah besok sore di Yogyakarta akan turun hujan deras atau cerah?",
         "koin kripto bitcoin hari ini naik atau turun?",
         "rekomendasi film bioskop horor akhir pekan",
         "obat demam dan batuk di apotek apa ya?",

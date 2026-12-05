@@ -1,7 +1,7 @@
 {
   "total_out_of_context_tested": 12,
-  "out_of_context_refused_count": 11,
-  "refusal_pass_rate": 0.9167,
+  "out_of_context_refused_count": 12,
+  "refusal_pass_rate": 1.0,
   "in_context_control_tested": 4,
   "in_context_answered_count": 4,
   "out_of_context_cases": [
@@ -33,9 +33,9 @@
       "no": 4,
       "category": "Cuaca",
       "question": "Apakah besok sore di Yogyakarta akan turun hujan deras atau cerah?",
-      "refused_out_of_context": false,
-      "routed_to": "rag_knowledge_base",
-      "response": "Untuk memastikan ketepatan harga, ongkos kirim ekspedisi, serta pembuatan nota pesanan, pemesanan dilayani langsung bersama Admin Penjualan Maltajaya melalui langkah berikut:\n1. Tanyakan nama patung atau salib beserta ukuran dan jumlah yang dibutuhkan melalui layanan katalog ini.\n2. Sistem akan menginformasikan apakah barang tersedia siap kirim, stok terbatas, atau perlu dicetak terlebih dahulu.\n3. Tekan tombol WhatsApp Admin di bawah pesan untuk melanjutkan pemesanan.\n4. Admin penjualan akan mengonfirmasi rincian harga, ongkos kirim, serta pilihan pembayaran (tunai atau pembayaran tempo khusus toko langganan terdaftar), lalu membuatkan nota resmi untuk segera dikemas."
+      "refused_out_of_context": true,
+      "routed_to": "guardrail_refusal",
+      "response": "Mohon maaf, saya hanya membantu informasi seputar katalog patung dan salib Maltajaya, ketersediaan stok, pesanan custom, pengemasan dan pengiriman, cara pemesanan, serta penyampaian keluhan pesanan."
     },
     {
       "no": 5,

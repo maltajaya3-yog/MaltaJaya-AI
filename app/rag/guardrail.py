@@ -64,10 +64,17 @@ OUT_OF_CONTEXT_KEYWORDS: Set[str] = {
     "bitcoin", "kripto", "crypto", "saham", "forex", "trading", "pinjol", "slot", "judi",
     "film", "bioskop", "netflix", "lagu", "konser", "artis", "selebriti", "drakor",
     "wisata", "hotel", "pantai", "pesawat", "liburan", "staycation",
-    "dokter", "obat", "demam", "penyakit", "vitamin", "diet", "apotek", " gejala",
+    "dokter", "obat", "demam", "penyakit", "vitamin", "diet", "apotek", "gejala",
     "integral", "trigonometri", "fisika", "kimia", "biologi", "planet", "aljabar",
     "javascript", "python", "coding", "minecraft", "valorant", "pubg", "legends", "roblox",
     "puisi", "cerpen", "dongeng", "pantun", "lelucon", "tebak", "kucing", "anjing",
+}
+
+WEAK_CONTEXT_ONLY_WORDS: Set[str] = {
+    "yogyakarta", "bantul", "jawa", "sumatera", "kalimantan", "sulawesi", "papua", "bali", "ntt",
+    "luar", "pulau", "kota", "jam", "buka", "tutup", "jalan", "hati", "keluarga",
+    "putih", "hitam", "biru", "coklat", "besar", "kecil", "tinggi", "lama", "aman",
+    "ambil", "punya", "cari", "salah", "kurang", "partai",
 }
 
 SKU_INLINE_RE = re.compile(r"\b(?:p|pm|pml|pmt|py|pkk|pss|ppt|prj|pnt|ptl|s|sdk|smk|sbd|sbm|smm)-\d{2,4}\b", re.IGNORECASE)
@@ -108,15 +115,16 @@ def check_operational_context(query: str) -> Tuple[bool, str]:
         domain_hits = domain_hits - {"partai"}
 
     ooc_hits = tokens.intersection(OUT_OF_CONTEXT_KEYWORDS)
+    strong_domain_hits = domain_hits - WEAK_CONTEXT_ONLY_WORDS
 
-    if ooc_hits and not domain_hits and not has_sku_or_size:
+    if ooc_hits and not strong_domain_hits and not has_sku_or_size:
         matched = ", ".join(sorted(ooc_hits)[:3])
         return False, f"Terdeteksi topik di luar konteks layanan katalog Maltajaya ({matched})."
 
     if not domain_hits and not has_sku_or_size:
         return False, "Pertanyaan berada di luar konteks produk dan layanan Maltajaya."
 
-    if len(ooc_hits) > len(domain_hits) and not has_sku_or_size:
+    if len(ooc_hits) > len(strong_domain_hits) and not has_sku_or_size:
         return False, "Topik utama pertanyaan berada di luar konteks layanan Maltajaya."
 
     return True, "Pertanyaan relevan dengan konteks produk dan layanan Maltajaya."
