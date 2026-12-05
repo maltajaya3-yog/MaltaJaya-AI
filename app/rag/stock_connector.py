@@ -116,6 +116,8 @@ def infer_product_line(item: Dict[str, Any]) -> str:
             return "Salib Meja/Duduk Kayu"
         return "Salib Dinding Kayu"
 
+    if "lilin" in name_low:
+        return "Tempat Lilin Doa"
     if "lourdes" in name_low:
         return "Patung Maria Lourdes"
     if "tangan terbuka" in name_low and "maria" in name_low:
@@ -126,14 +128,12 @@ def infer_product_line(item: Dict[str, Any]) -> str:
         return "Patung Keluarga Kudus"
     if "yesus" in name_low or "jesus" in name_low or "ecce homo" in name_low or "kerahiman" in name_low:
         return "Patung Yesus"
-    if "pieta" in name_low and "lilin" not in name_low:
+    if "pieta" in name_low:
         return "Patung Pieta"
     if "perjamuan" in name_low:
         return "Relief Perjamuan Kudus"
     if "natal" in name_low or "jalan salib" in name_low:
         return "Perlengkapan Natal & Jalan Salib"
-    if "lilin" in name_low:
-        return "Tempat Lilin Doa"
     return "Patung Santo & Santa"
 
 
@@ -460,7 +460,7 @@ class LiveStockBandingService:
                 if not category_filters
                 or str(it.get("main_category", "")).lower() in category_filters
             ]
-            overview_lines = build_grouped_overview_lines(cat_subset, only_ready=wants_only_ready)
+            overview_lines = build_grouped_overview_lines(cat_subset, only_ready=True)
             target_cat = (
                 "patung"
                 if category_filters == ["patung"]
