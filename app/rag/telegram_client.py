@@ -76,6 +76,7 @@ class TelegramBotHandler:
 
     def __init__(self, orchestrator: PartnerAssistantOrchestrator) -> None:
         self.orchestrator = orchestrator
+        self._chat_histories: Dict[int, list] = {}
 
     @classmethod
     def create_default(cls) -> "TelegramBotHandler":
@@ -139,7 +140,13 @@ class TelegramBotHandler:
                 "reply_preview": COMPLAINT_PROMPT_TEXT[:200],
             }
 
-        res = self.orchestrator.handle_query(text_raw, settings=cfg)
+        prior_history = self._chat_histories.get(int(chat_id), [])
+        res = self.orchestrator.handle_query(text_raw, settings=cfg, history=prior_history)
+        updated_hist = (prior_history + [
+            {"role": "user", "content": text_raw},
+            {"role": "assistant", "content": res.answer},
+        ])[-8:]
+        self._chat_histories[int(chat_id)] = updated_hist
         inline_markup = (
             build_whatsapp_inline_button(res.whatsapp_handoff_url, cfg.company_whatsapp_label)
             if res.whatsapp_handoff_url and not res.refused_out_of_context

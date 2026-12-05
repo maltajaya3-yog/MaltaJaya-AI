@@ -1,6 +1,6 @@
 import logging
 import re
-from typing import List
+from typing import Any, Dict, List, Optional, Tuple
 
 from google import genai
 from google.genai import types
@@ -20,6 +20,12 @@ from app.rag.models import (
 from app.rag.nlp_models import PartnerNLPService
 from app.rag.rag_engine import InternalRAGService, strip_markdown_formatting
 from app.rag.stock_connector import (
+    BROAD_OVERVIEW_PATTERNS,
+    NON_ENTITY_FOLLOWERS,
+    QTY_PATTERN,
+    SIZE_PATTERN,
+    SKU_PATTERN,
+    SYNONYM_MAP,
     LiveStockBandingService,
     build_whatsapp_handoff_url,
 )
@@ -31,14 +37,22 @@ Jawab pertanyaan pelanggan atau toko langganan berdasarkan DATA KETERSEDIAAN PRO
 
 Aturan wajib:
 1. Gunakan Bahasa Indonesia sehari-hari yang sopan, hangat, sederhana, dan ringkas (hindari istilah teknis seperti B2B, real-time, atau Nota A4; cukup sebut nota pesanan).
-2. Tampilkan daftar produk secara bersih hanya berupa Nama Produk (Bahan, Ukuran) tanpa kode SKU internal seperti [P-001] dan tanpa menebak harga maupun jumlah stok gudang.
+2. Tampilkan daftar produk secara bersih hanya berupa Nama Produk (Bahan, Ukuran) tanpa kode SKU internal seperti [P-001] dan tanpa menebak harga per SKU maupun jumlah stok gudang.
 3. Sampaikan juga bahwa selain produk katalog, Maltajaya melayani pesanan custom (ukuran, warna/motif lukis batik tulis, maupun desain khusus).
 4. JANGAN menulis URL mentah atau simbol Markdown (** atau *) di dalam teks jawaban.
 """
 
-COMPLAINT_CUE_RE = re.compile(
-    r"\b(?:komplain|keluhan|rusak|retak|patah|pecah|cacat|lecet|mengelupas|salah\s+kirim|"
-    r"kurang\s+barang|klaim|retur|kecewa)\b"
+DAMAGE_WORD_RE = re.compile(
+    r"\b(?:rusak|retak|patah|pecah|cacat|lecet|mengelupas)\b"
+)
+STRONG_COMPLAINT_CUE_RE = re.compile(
+    r"\b(?:komplain|keluhan|klaim|retur|kecewa|salah\s+kirim|kurang\s+barang|"
+    r"kiriman\s+(?:kemarin|kami|saya)|pesanan\s+(?:kami|saya)|waktu\s+dibuka|pas\s+dibuka|saat\s+dibuka|"
+    r"kurang\s+\d+\s*(?:patung|salib|pcs|buah|unit))\b"
+)
+HYPOTHETICAL_SAFETY_CUE_RE = re.compile(
+    r"\b(?:kalau|jika|misal|misalkan|seandainya|umpama|nanti|takut|khawatir|"
+    r"garansi|jaminan|asuransi|biar\s+tidak|agar\s+tidak|supaya\s+tidak|aman\s+tidak)\b"
 )
 CUSTOM_CUE_RE = re.compile(
     r"\b(?:custom|request|desain\s+sendiri|model\s+sendiri|bentuk\s+khusus|ukuran\s+khusus|"
@@ -46,28 +60,106 @@ CUSTOM_CUE_RE = re.compile(
 )
 LOCATION_HOURS_CUE_RE = re.compile(
     r"\b(?:alamat|lokasi|jam\s+buka|jam\s+kerja|jam\s+operasional|buka\s+jam|tutup\s+jam|"
-    r"hari\s+minggu\s+buka|buka\s+hari|ambil\s+sendiri|ambil\s+langsung|jemput\s+langsung|"
-    r"datang\s+langsung|dimana\s+(?:gudang|bengkel|toko|workshop|maltajaya))\b"
+    r"hari\s+(?:minggu|sabtu|senin|jumat)\s+buka|buka\s+hari|ambil\s+sendiri|ambil\s+langsung|"
+    r"jemput\s+langsung|datang\s+langsung|dimana\s+(?:gudang|bengkel|toko|workshop|maltajaya))\b"
+)
+SIZE_RANGE_CUE_RE = re.compile(
+    r"\b(?:paling\s+kecil|terkecil|paling\s+besar|terbesar|ukuran\s+paling|tinggi\s+maksimal|"
+    r"maksimal\s+ukuran|minimal\s+ukuran|ukuran\s+berapa\s+sampai\s+berapa)\b"
+)
+PHOTO_CATALOG_CUE_RE = re.compile(
+    r"\b(?:minta\s+foto|lihat\s+foto|ada\s+foto|kirim\s+foto|foto\s+produk|foto\s+asli|"
+    r"gambar\s+produk|lihat\s+gambar|katalog\s+pdf|file\s+katalog|brosur)\b"
+)
+OUTDOOR_MATERIAL_COLOR_CUE_RE = re.compile(
+    r"\b(?:bahan\s+apa|terbuat\s+dari|material\s+apa|kayu\s+apa\s+aja|kayu\s+apa\s+saja|"
+    r"pilihan\s+warna|warna\s+apa\s+aja|warna\s+apa\s+saja|ada\s+warna\s+apa|"
+    r"outdoor|luar\s+ruangan|tahan\s+hujan|tahan\s+panas|kehujanan|kepanasan|kuat\s+di\s+luar)\b"
+)
+CONTACT_ADMIN_CUE_RE = re.compile(
+    r"\b(?:nomor\s+whatsapp|nomor\s+admin|nomor\s+telepon|kontak\s+admin|kontak\s+whatsapp|"
+    r"minta\s+nomor|hubungi\s+siapa|chat\s+admin)\b"
 )
 SHIPPING_CARE_CUE_RE = re.compile(
-    r"\b(?:packing|kemas|pengemasan|peti\s+kayu|bubble|pengiriman|kirim\s+ke|luar\s+pulau|"
+    r"\b(?:pengemasan|peti\s+kayu|bubble|pengiriman|kirim\s+ke|luar\s+pulau|"
     r"ekspedisi|kargo|berapa\s+lama|lama\s+pengerjaan|estimasi\s+pengerjaan|"
-    r"merawat|perawatan|membersihkan)\b"
+    r"perawatan|membersihkan)\b"
 )
-ORDER_PRICE_CUE_RE = re.compile(
-    r"\b(?:berapa\s+harga|harga\s+berapa|daftar\s+harga|pricelist|info\s+harga|ongkir|biaya\s+kirim|"
+EXPLICIT_PRICE_ORDER_CUE_RE = re.compile(
+    r"\b(?:harga|pricelist|murah|mahal|termurah|termahal|berapaan|kisaran|budget|bujet|rupiah|"
+    r"ongkir|biaya|diskon|potongan|grosir|reseller|ecer|eceran|satuan|"
+    r"minimal\s+order|minimal\s+beli|minimal\s+pesan|minimum\s+order|"
     r"cara\s+pesan|cara\s+memesan|cara\s+order|cara\s+beli|prosedur\s+pemesanan|langkah\s+pemesanan|"
-    r"minimal\s+order|diskon|grosir|reseller|bayar\s+tempo|jatuh\s+tempo|pembayaran|transfer|rekening|"
-    r"mau\s+pesan|ingin\s+pesan|ingin\s+memesan|mau\s+beli|mau\s+order)\b"
+    r"bayar|pembayaran|tempo|termin|cicil|cicilan|transfer|rekening|cod|dp|"
+    r"mau\s+pesan|ingin\s+pesan|ingin\s+memesan|mau\s+beli|mau\s+order|"
+    r"kena\s+berapa|habis\s+berapa|mulai\s+berapa|mulai\s+dari\s+berapa)\b"
+)
+NON_PRICE_BERAPA_RE = re.compile(
+    r"\b(?:ukuran\s+berapa|berapa\s+cm|berapa\s+meter|berapa\s+m\b|tinggi\s+berapa|berat\s+berapa|"
+    r"berapa\s+lama|berapa\s+hari|berapa\s+minggu|jam\s+berapa|buka\s+jam|tutup\s+jam|"
+    r"ada\s+berapa|berapa\s+macam|berapa\s+jenis|berapa\s+banyak|berapa\s+varian|berapa\s+stasi|"
+    r"isi\s+berapa|berapa\s+pcs|berapa\s+buah|berapa\s+unit|berapa\s+biji|nomor\s+berapa)\b"
 )
 STOCK_CATALOG_CUE_RE = re.compile(
     r"\b(?:ada|jual|sedia|punya|cari|koleksi|katalog|ready|tersedia|stok|stock|ukuran\s+berapa|"
     r"patung|salib|lilin|perjamuan|natal|pieta|rosario|alkitab|buku|hosti|kasula)\b"
 )
 
+CHEAPEST_CUE_RE = re.compile(r"\b(?:paling\s+murah|termurah|murah\s+berapa|mulai\s+(?:dari\s+)?berapa)\b")
+MOST_EXPENSIVE_CUE_RE = re.compile(r"\b(?:paling\s+mahal|termahal|mahal\s+berapa|tertinggi\s+berapa)\b")
+RANGE_BUDGET_CUE_RE = re.compile(r"\b(?:kisaran|budget|bujet|berapaan|ribu|rb|juta|jt|rupiah)\b")
+MIN_ORDER_SATUAN_CUE_RE = re.compile(
+    r"\b(?:minimal\s+order|minimal\s+beli|minimal\s+pesan|minimum\s+order|beli\s+satuan|pesan\s+satuan|ecer|eceran|ketengan)\b"
+)
+COD_CUE_RE = re.compile(r"\b(?:cod|bayar\s+di\s+tempat)\b")
+
+ELLIPTICAL_CATEGORY_SWITCH_RE = re.compile(
+    r"^(?:kalau|terus|lalu|untuk)?\s*(?:yang\s+)?(?:patung|salib)(?:\s+(?:bagaimana|berapa|apa\s+aja|apa\s+saja|sih|ya|kak|min))?\s*$"
+)
+
+
+def _is_real_complaint(norm_q: str) -> bool:
+    if STRONG_COMPLAINT_CUE_RE.search(norm_q):
+        return True
+    if DAMAGE_WORD_RE.search(norm_q) and not HYPOTHETICAL_SAFETY_CUE_RE.search(norm_q):
+        return True
+    return False
+
+
+def _is_hypothetical_warranty(norm_q: str) -> bool:
+    if "garansi" in norm_q or "asuransi" in norm_q:
+        return True
+    if DAMAGE_WORD_RE.search(norm_q) and HYPOTHETICAL_SAFETY_CUE_RE.search(norm_q):
+        return True
+    return False
+
+
+def _is_price_or_order_query(norm_q: str, has_active_context: bool = False) -> bool:
+    if EXPLICIT_PRICE_ORDER_CUE_RE.search(norm_q):
+        return True
+    if "berapa" in norm_q and not NON_PRICE_BERAPA_RE.search(norm_q):
+        tokens = set(norm_q.split())
+        if has_active_context or tokens.intersection(
+            {"patung", "salib", "maria", "yesus", "yosef", "antonius", "pieta", "keluarga", "lilin", "perjamuan", "natal", "stasi", "jati", "sono", "benedict", "itu", "ini"}
+        ):
+            return True
+    return False
+
+
+def _classify_price_submode(norm_q: str) -> str:
+    has_cheap = bool(CHEAPEST_CUE_RE.search(norm_q) or ("murah" in norm_q and "mahal" not in norm_q))
+    has_exp = bool(MOST_EXPENSIVE_CUE_RE.search(norm_q) or ("mahal" in norm_q and "murah" not in norm_q))
+    if has_cheap and not has_exp:
+        return "cheapest"
+    if has_exp and not has_cheap:
+        return "most_expensive"
+    if (has_cheap and has_exp) or RANGE_BUDGET_CUE_RE.search(norm_q):
+        return "range"
+    return "general"
+
 
 class PartnerAssistantOrchestrator:
-    """Orkestrator percakapan katalog Maltajaya: Guardrail, Intent Disambiguation, Stock RAG, & WA Handoff."""
+    """Orkestrator percakapan katalog Maltajaya: Multi-turn Context, Guardrail, Stock RAG, & WA Handoff."""
 
     def __init__(
         self,
@@ -79,24 +171,270 @@ class PartnerAssistantOrchestrator:
         self.rag_service = rag_service
         self.stock_service = stock_service
 
-    def _resolve_effective_intent(self, norm_q: str, ml_intent: str) -> str:
-        """Padukan prediksi ML 4-intent dengan aturan linguistik presisi tinggi agar bebas salah arah."""
-        if COMPLAINT_CUE_RE.search(norm_q):
+    def _extract_prior_context(
+        self,
+        history: Optional[List[Dict[str, Any]]],
+        catalog_vocab: set,
+    ) -> Dict[str, Any]:
+        ctx: Dict[str, Any] = {
+            "has_context": False,
+            "prior_category": None,
+            "prior_entity_phrase": None,
+            "prior_topic": None,
+            "prior_price_submode": None,
+        }
+        if not history:
+            return ctx
+
+        user_msgs: List[str] = []
+        for turn in history[-8:]:
+            if not isinstance(turn, dict):
+                continue
+            role = str(turn.get("role") or turn.get("sender") or "").lower()
+            content = str(turn.get("content") or turn.get("text") or "").strip()
+            if role == "user" and content:
+                is_greet, _ = is_pure_greeting_or_thanks(content)
+                in_ctx, _ = check_operational_context(content, has_active_context=True)
+                if not is_greet and in_ctx:
+                    user_msgs.append(content)
+
+        if not user_msgs:
+            return ctx
+
+        ctx["has_context"] = True
+        last_norm = normalize_indonesian_text(user_msgs[-1])
+        if _is_price_or_order_query(last_norm, has_active_context=True):
+            ctx["prior_topic"] = "price"
+            ctx["prior_price_submode"] = _classify_price_submode(last_norm)
+        elif CUSTOM_CUE_RE.search(last_norm):
+            ctx["prior_topic"] = "custom"
+        elif SHIPPING_CARE_CUE_RE.search(last_norm):
+            ctx["prior_topic"] = "shipping"
+        else:
+            ctx["prior_topic"] = "stock"
+
+        for prev_raw in reversed(user_msgs):
+            p_norm = normalize_indonesian_text(prev_raw)
+            p_tokens = p_norm.split()
+            if ctx["prior_category"] is None:
+                if "patung" in p_tokens and "salib" not in p_tokens:
+                    ctx["prior_category"] = "patung"
+                elif "salib" in p_tokens and "patung" not in p_tokens:
+                    ctx["prior_category"] = "salib"
+
+            if ctx["prior_entity_phrase"] is None:
+                stripped = SIZE_PATTERN.sub(" ", prev_raw)
+                stripped = QTY_PATTERN.sub(" ", stripped)
+                s_norm = normalize_indonesian_text(stripped)
+                entity_toks: List[str] = []
+                for tok in s_norm.split():
+                    canon = SYNONYM_MAP.get(tok, tok)
+                    if canon in {"patung", "salib"} or (
+                        canon in catalog_vocab and canon not in NON_ENTITY_FOLLOWERS
+                    ):
+                        entity_toks.append(canon)
+                sku_m = SKU_PATTERN.findall(prev_raw)
+                if sku_m or any(t not in {"patung", "salib"} for t in entity_toks):
+                    phrase_parts = [s.upper() for s in sku_m] + entity_toks
+                    ctx["prior_entity_phrase"] = " ".join(dict.fromkeys(phrase_parts))
+
+        return ctx
+
+    def _resolve_effective_intent(
+        self,
+        norm_q: str,
+        ml_intent: str,
+        prior_ctx: Dict[str, Any],
+    ) -> str:
+        if _is_real_complaint(norm_q):
             return "keluhan_komplain"
+        if _is_hypothetical_warranty(norm_q):
+            return "warranty_safety"
         if CUSTOM_CUE_RE.search(norm_q):
             return "custom_order"
         if LOCATION_HOURS_CUE_RE.search(norm_q):
             return "location_hours"
+        if PHOTO_CATALOG_CUE_RE.search(norm_q):
+            return "photo_catalog_request"
+        if CONTACT_ADMIN_CUE_RE.search(norm_q) and not EXPLICIT_PRICE_ORDER_CUE_RE.search(norm_q):
+            return "whatsapp_contact_request"
+        if (
+            ELLIPTICAL_CATEGORY_SWITCH_RE.match(norm_q)
+            and prior_ctx.get("prior_topic") == "price"
+        ):
+            return "pemesanan_nota"
+        if _is_price_or_order_query(norm_q, has_active_context=bool(prior_ctx.get("has_context"))):
+            return "pemesanan_nota"
+        if SIZE_RANGE_CUE_RE.search(norm_q):
+            return "size_range_info"
+        if OUTDOOR_MATERIAL_COLOR_CUE_RE.search(norm_q):
+            return "material_color_outdoor_info"
         if SHIPPING_CARE_CUE_RE.search(norm_q):
             return "info_pengiriman_prosedur"
-        if ORDER_PRICE_CUE_RE.search(norm_q):
-            return "pemesanan_nota"
-        if STOCK_CATALOG_CUE_RE.search(norm_q):
+        if STOCK_CATALOG_CUE_RE.search(norm_q) or prior_ctx.get("prior_entity_phrase"):
             return "tanya_produk_stok"
-        # Jangan pernah memicu eskalasi keluhan jika sama sekali tidak ada indikasi kendala/komplain
         if ml_intent == "keluhan_komplain":
             return "tanya_produk_stok"
         return ml_intent
+
+    def _format_price_order_response(
+        self,
+        clean_q: str,
+        norm_q: str,
+        stock_info: dict,
+        prior_ctx: Dict[str, Any],
+        settings: Settings,
+    ) -> Tuple[str, str]:
+        wa_url = stock_info["whatsapp_handoff_url"]
+        matched = stock_info["matched_items"]
+        q_mode = stock_info.get("query_mode")
+
+        # Tentukan kategori aktif (patung / salib / keduanya) dari pesan saat ini atau giliran sebelumnya
+        tokens = set(norm_q.split())
+        if "patung" in tokens and "salib" not in tokens:
+            target_cat = "patung"
+        elif "salib" in tokens and "patung" not in tokens:
+            target_cat = "salib"
+        else:
+            target_cat = prior_ctx.get("prior_category") or "patung_dan_salib"
+
+        # 1. COD / Bayar di Tempat
+        if COD_CUE_RE.search(norm_q):
+            text = (
+                "Untuk pengiriman melalui ekspedisi kargo maupun luar kota, pembayaran dilakukan melalui transfer rekening "
+                "setelah rincian nota pesanan dan ongkos kirim disepakati (belum melayani COD melalui kurir).\n\n"
+                "Pembayaran langsung di tempat dapat dilakukan apabila pesanan diambil sendiri ke gudang Maltajaya di Bantul, "
+                "sedangkan fasilitas nota tempo tersedia khusus bagi toko rohani langganan tetap.\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah untuk konfirmasi pemesanan bersama {settings.company_whatsapp_label}."
+            )
+            return text, wa_url
+
+        # 2. Minimal Order / Pembelian Satuan (Ecer) vs Grosir
+        if MIN_ORDER_SATUAN_CUE_RE.search(norm_q) and "harga" not in norm_q:
+            text = (
+                "Pemesanan di Maltajaya tidak mengharuskan batas jumlah minimum besar:\n"
+                "• Pembelian satuan (ecer) tetap dilayani untuk kebutuhan doa keluarga maupun pribadi.\n"
+                "• Pembelian jumlah banyak (grosir) untuk toko rohani, gereja, paroki, atau sekolah mendapatkan harga khusus rekanan.\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah untuk mengonfirmasi barang dan jumlah pesanan bersama {settings.company_whatsapp_label}."
+            )
+            return text, wa_url
+
+        # 3. Ketentuan Pembayaran / Nota Tempo / Transfer / DP
+        asks_payment_tempo = any(
+            w in tokens for w in ("tempo", "termin", "cicil", "cicilan", "transfer", "rekening", "dp", "pembayaran")
+        )
+        asks_price_word = any(
+            w in tokens for w in ("harga", "pricelist", "murah", "mahal", "termurah", "termahal", "berapaan", "kisaran", "budget", "bujet")
+        )
+        if asks_payment_tempo and not asks_price_word:
+            text = (
+                "Ketentuan pembayaran pesanan di Maltajaya:\n"
+                "1. Pemesanan umum, gereja, maupun pembelian awal dilayani dengan pembayaran tunai/transfer setelah rincian nota dan ongkos kirim disepakati.\n"
+                "2. Khusus toko rohani langganan tetap yang telah terdaftar, tersedia fasilitas pembayaran nota tempo sesuai kesepakatan jatuh tempo.\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah untuk konfirmasi pesanan bersama {settings.company_whatsapp_label}."
+            )
+            return text, wa_url
+
+        # 4. Prosedur / Cara Pemesanan Umum
+        is_how_to_order = any(w in tokens for w in ("bagaimana", "cara", "prosedur", "langkah"))
+        if is_how_to_order and q_mode == "broad_overview" and not asks_price_word:
+            text = (
+                "Cara pemesanan produk di Maltajaya:\n"
+                "1. Sampaikan nama patung atau salib beserta ukuran dan jumlah yang dibutuhkan (termasuk bila ingin ukuran atau warna custom).\n"
+                "2. Admin akan menginformasikan rincian harga, ongkos kirim, serta pilihan pembayaran (tunai atau tempo bagi toko langganan).\n"
+                "3. Setelah disepakati, pesanan langsung dibuatkan nota resmi untuk segera dikemas dan dikirim.\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah untuk langsung terhubung dengan {settings.company_whatsapp_label}."
+            )
+            return text, wa_url
+
+        # 5. Pertanyaan Paling Murah / Paling Mahal / Kisaran Harga Umum (tanpa menyebut tokoh spesifik)
+        submode = _classify_price_submode(norm_q)
+        if submode == "general" and ELLIPTICAL_CATEGORY_SWITCH_RE.match(norm_q):
+            submode = prior_ctx.get("prior_price_submode") or "range"
+
+        if q_mode == "broad_overview" and submode in {"cheapest", "most_expensive", "range"}:
+            cat_label = "patung" if target_cat == "patung" else ("salib" if target_cat == "salib" else "patung dan salib")
+            wa_range = build_whatsapp_handoff_url(
+                settings.company_whatsapp_number,
+                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan daftar harga {cat_label} di Maltajaya ({clean_q[:90]}).",
+            )
+            if submode == "cheapest":
+                if target_cat == "salib":
+                    text = (
+                        "Untuk koleksi salib paling terjangkau di Maltajaya, tersedia salib gantung dan salib meja kayu ukuran mini "
+                        "(mulai tinggi 15–20 cm berbahan kayu jati, sono, atau kayu hitam) dengan kisaran harga mulai belasan hingga puluhan ribu rupiah per buah.\n\n"
+                        "Rincian harga pasti menyesuaikan ukuran, jenis kayu, serta jumlah pengambilan (satuan maupun harga grosir toko rohani). "
+                        f"Silakan tekan tombol WhatsApp di bawah untuk mendapatkan daftar harga dari {settings.company_whatsapp_label}."
+                    )
+                elif target_cat == "patung":
+                    text = (
+                        "Untuk koleksi patung paling terjangkau di Maltajaya, tersedia seri patung ukuran kecil/meja "
+                        "(mulai tinggi 4–15 cm) dengan kisaran harga mulai puluhan ribu rupiah per buah.\n\n"
+                        "Rincian harga pasti menyesuaikan model tokoh, pilihan warna (polos, klasik, ivory, mutiara, atau batik tulis), "
+                        f"serta jumlah pengambilan (satuan maupun harga khusus toko rohani/gereja). Silakan tekan tombol WhatsApp di bawah untuk info daftar harga bersama {settings.company_whatsapp_label}."
+                    )
+                else:
+                    text = (
+                        "Untuk koleksi paling terjangkau di Maltajaya, tersedia salib kayu mini (15–20 cm) dan patung ukuran kecil/meja (4–15 cm) "
+                        "dengan kisaran harga mulai belasan hingga puluhan ribu rupiah per buah.\n\n"
+                        f"Silakan tekan tombol WhatsApp di bawah untuk menanyakan daftar harga satuan maupun grosir toko bersama {settings.company_whatsapp_label}."
+                    )
+                return text, wa_range
+
+            if submode == "most_expensive":
+                if target_cat == "salib":
+                    text = (
+                        "Untuk koleksi salib kayu ukuran terbesar — seperti salib altar atau salib dinding gereja dan kapel hingga tinggi 200–250 cm "
+                        "berbahan kayu jati maupun kayu sono pilihan — harganya berada di kisaran ratusan ribu hingga beberapa juta rupiah sesuai ukuran dan detail korpusnya.\n\n"
+                        f"Silakan tekan tombol WhatsApp di bawah untuk berkonsultasi mengenai ukuran dan penawaran resmi bersama {settings.company_whatsapp_label}."
+                    )
+                else:
+                    text = (
+                        "Untuk koleksi patung ukuran terbesar dan pengerjaan khusus — seperti patung gereja, kapel, atau gua Maria berukuran besar "
+                        "(120 cm hingga 300 cm), set perhentian Jalan Salib, maupun patung motif lukis Batik Tulis halus — harganya berada di kisaran jutaan hingga puluhan juta rupiah "
+                        "sesuai tinggi patung, kerumitan detail rias, dan spesifikasi custom.\n\n"
+                        f"Silakan tekan tombol WhatsApp di bawah untuk berkonsultasi mengenai ukuran dan mendapatkan penawaran resmi dari {settings.company_whatsapp_label}."
+                    )
+                return text, wa_range
+
+            # submode == "range" (kisaran umum / budget / murah sampai mahal)
+            text = (
+                "Kisaran umum harga kerajinan di Maltajaya menyesuaikan ukuran dan detail pengerjaan:\n"
+                "• Ukuran kecil/meja (patung 4–20 cm atau salib kayu 15–25 cm): mulai belasan hingga puluhan ribu rupiah.\n"
+                "• Ukuran sedang rumah/doa keluarga (25–60 cm): kisaran ratusan ribu rupiah sesuai jenis kayu atau rias warna (klasik, ivory, mutiara, maupun batik tulis).\n"
+                "• Ukuran besar gereja, kapel, & gua Maria (80–300 cm): kisaran jutaan hingga puluhan juta rupiah.\n\n"
+                f"Tersedia harga pembelian satuan maupun harga grosir khusus toko rohani/gereja. Silakan tekan tombol WhatsApp di bawah untuk menanyakan daftar harga sesuai ukuran atau anggaran Anda bersama {settings.company_whatsapp_label}."
+            )
+            return text, wa_range
+
+        # 6. Pertanyaan Harga Produk Spesifik / Daftar Harga Grosir
+        asks_price_general = asks_price_word or ("berapa" in tokens and not NON_PRICE_BERAPA_RE.search(norm_q)) or any(
+            w in tokens for w in ("ongkir", "biaya", "diskon", "grosir")
+        )
+        if asks_price_general:
+            item_line = ""
+            if matched and q_mode == "specific_search":
+                top_m = matched[0]
+                item_line = f"Status stok {top_m['display_label']}: {top_m['availability_text']}.\n\n"
+            text = (
+                f"{item_line}"
+                "Rincian harga menyesuaikan ukuran, pilihan warna/rias (seperti klasik, mutiara, atau batik tulis), "
+                "serta jumlah pengambilan (satuan maupun harga khusus toko langganan).\n\n"
+                f"Silakan tekan tombol WhatsApp di bawah agar {settings.company_whatsapp_label} dapat langsung mengirimkan daftar harga dan hitungan ongkos kirimnya."
+            )
+            return text, wa_url
+
+        # 7. Niat Pemesanan Langsung (mis. "mau pesan 10 patung maria lourdes 40 cm")
+        item_summary = ""
+        if matched and q_mode == "specific_search":
+            top_m = matched[0]
+            item_summary = f"Produk yang ditanyakan: {top_m['display_label']} ({top_m['availability_text']}).\n\n"
+        text = (
+            f"{item_summary}"
+            "Untuk informasi harga, perhitungan ongkos kirim ekspedisi, "
+            f"serta pembuatan nota pesanan, silakan lanjutkan melalui tombol WhatsApp {settings.company_whatsapp_label} di bawah."
+        )
+        return text, wa_url
 
     def _format_stock_response(
         self,
@@ -162,20 +500,18 @@ class PartnerAssistantOrchestrator:
                 grouped_lines.append(f"• {label}")
         stock_block = "\n".join(grouped_lines)
 
-        size_hint = stock_info.get("requested_size_hint")
-        exact_size_hit = bool(stock_info.get("exact_size_hit", False))
-        req_qty = stock_info.get("requested_qty")
-
-        if size_hint and not exact_size_hit and matched:
+        req_size = stock_info.get("requested_size_hint")
+        if req_size and not stock_info.get("exact_size_hit", True):
             alt_text = (
-                f"Untuk ukuran {size_hint} saat ini sedang tidak tersedia di stok siap kirim, "
-                f"namun dapat kami buatkan melalui pesanan cetak atau custom.\n\n"
-                f"Sebagai perbandingan, berikut ukuran yang saat ini tersedia di gudang:\n"
+                f"Untuk ukuran {req_size} saat ini sedang tidak tersedia di stok siap kirim, namun dapat kami buatkan "
+                f"melalui pesanan cetak atau custom.\n\n"
+                f"Sebagai perbandingan, berikut ukuran yang saat ini tersedia pada seri tersebut:\n"
                 f"{stock_block}\n\n"
-                f"Silakan tekan tombol WhatsApp di bawah untuk memesan ukuran {size_hint} maupun ukuran yang tersedia."
+                f"Silakan tekan tombol WhatsApp di bawah untuk memesan ukuran {req_size} atau memilih ukuran yang tersedia bersama {settings.company_whatsapp_label}."
             )
             return alt_text, "live_stock_deterministic", False
 
+        req_qty = stock_info.get("requested_qty")
         if req_qty and len(matched) == 1:
             m0 = matched[0]
             single_text = (
@@ -191,7 +527,7 @@ class PartnerAssistantOrchestrator:
             prompt = (
                 f"Daftar Produk Tersedia:\n{stock_block}\n\n"
                 f"Info Pendukung:\n{rag_snippet}\n\n"
-                f"Pertanyaan Pelanggan: {query}\nJawaban:"
+                f"Pertanyaan Pembeli: {query}\nJawaban:"
             )
             try:
                 timeout_ms = int(settings.gemini_timeout_seconds * 1000)
@@ -205,7 +541,7 @@ class PartnerAssistantOrchestrator:
                     config=types.GenerateContentConfig(
                         system_instruction=STOCK_CONCIERGE_SYSTEM_PROMPT,
                         temperature=0.2,
-                        max_output_tokens=400,
+                        max_output_tokens=380,
                     ),
                 )
                 gen_text = strip_markdown_formatting(resp.text or "")
@@ -222,7 +558,39 @@ class PartnerAssistantOrchestrator:
         )
         return det_text, "live_stock_deterministic", False
 
-    def handle_query(self, query: str, settings: Settings) -> AssistantQueryResult:
+    def _build_contextual_search_query(
+        self,
+        clean_q: str,
+        norm_q: str,
+        prior_ctx: Dict[str, Any],
+        catalog_vocab: set,
+    ) -> str:
+        """Padukan entitas produk dari giliran sebelumnya apabila pesan saat ini bersifat lanjutan (elipsis)."""
+        prior_entity = prior_ctx.get("prior_entity_phrase")
+        if not prior_entity:
+            return clean_q
+        if BROAD_OVERVIEW_PATTERNS.search(norm_q) and ("patung" in norm_q or "salib" in norm_q):
+            return clean_q
+        own_entities = [
+            tok
+            for tok in norm_q.split()
+            if SYNONYM_MAP.get(tok, tok) in catalog_vocab
+            and SYNONYM_MAP.get(tok, tok) not in NON_ENTITY_FOLLOWERS
+        ]
+        if own_entities or SKU_PATTERN.search(clean_q):
+            return clean_q
+        if "salib" in norm_q and "patung" in prior_entity:
+            return clean_q
+        if "patung" in norm_q and "salib" in prior_entity:
+            return clean_q
+        return f"{prior_entity} {clean_q}"
+
+    def handle_query(
+        self,
+        query: str,
+        settings: Settings,
+        history: Optional[List[Dict[str, Any]]] = None,
+    ) -> AssistantQueryResult:
         clean_q = query.strip()
 
         is_greet, greet_kind = is_pure_greeting_or_thanks(clean_q)
@@ -232,7 +600,7 @@ class PartnerAssistantOrchestrator:
                 "Silakan ketik kapan saja apabila ada patung atau salib lain yang ingin ditanyakan."
                 if greet_kind == "thanks"
                 else "Halo, selamat datang di Layanan Katalog Kerajinan Maltajaya. "
-                "Silakan ketik nama patung atau salib yang ingin Anda cari, menanyakan pesanan custom, pengemasan, maupun cara pemesanan."
+                "Silakan ketik nama patung atau salib yang ingin Anda cari, menanyakan kisaran harga, pesanan custom, pengemasan, maupun cara pemesanan."
             )
             return AssistantQueryResult(
                 query=clean_q,
@@ -246,7 +614,10 @@ class PartnerAssistantOrchestrator:
                 whatsapp_handoff_url=None,
             )
 
-        in_context, _ = check_operational_context(clean_q)
+        catalog_vocab = self.stock_service._extract_catalog_vocabulary(self.stock_service._snapshot_items)
+        prior_ctx = self._extract_prior_context(history, catalog_vocab)
+
+        in_context, _ = check_operational_context(clean_q, has_active_context=bool(prior_ctx["has_context"]))
         if not in_context:
             return AssistantQueryResult(
                 query=clean_q,
@@ -261,9 +632,9 @@ class PartnerAssistantOrchestrator:
 
         norm_q = normalize_indonesian_text(clean_q)
         ml_intent, confidence, _ = self.nlp_service.predict_intent(clean_q)
-        intent = self._resolve_effective_intent(norm_q, ml_intent)
+        intent = self._resolve_effective_intent(norm_q, ml_intent, prior_ctx)
 
-        # 1. Keluhan / Masukan -> Model Klasifikasi Sentimen (2 Kelas) + Eskalasi ke Owner
+        # 1. Keluhan Nyata -> Klasifikasi Sentimen + Eskalasi ke Owner (Pak Mahmudi)
         if intent == "keluhan_komplain":
             fb_eval = self.nlp_service.classify_feedback(clean_q)
             wa_complaint_msg = (
@@ -298,7 +669,26 @@ class PartnerAssistantOrchestrator:
                 escalation_analysis=fb_eval,
             )
 
-        # 2. Pesanan Custom (Ukuran, Warna/Batik Tulis, maupun Model Khusus)
+        # 2. Pertanyaan Pra-Beli: Keamanan Pengiriman / Garansi Jika Pecah di Jalan
+        if intent == "warranty_safety":
+            safety_text = (
+                "Pengiriman patung dan salib dari Maltajaya dilengkapi perlindungan berlapis agar aman sampai tujuan:\n"
+                "1. Setiap unit dilapisi plastik pelindung debu, bubble wrap tebal pada bagian rawan (tangan, mahkota, ujung salib), kardus tebal, serta rangka peti kayu untuk pengiriman luar kota dan luar pulau.\n"
+                "2. Apabila tetap terjadi kendala kerusakan akibat perjalanan ekspedisi, tersedia jaminan penanganan (perbaikan atau penggantian) cukup dengan mengirimkan foto/video saat peti dibuka beserta nomor nota maksimal 2 x 24 jam setelah barang diterima."
+            )
+            return AssistantQueryResult(
+                query=clean_q,
+                refused_out_of_context=False,
+                detected_intent="info_pengiriman_prosedur",
+                intent_confidence=1.0,
+                routed_to="rag_knowledge_base",
+                answer=safety_text,
+                provider="shipping_warranty_info",
+                is_fallback=False,
+                whatsapp_handoff_url=None,
+            )
+
+        # 3. Pesanan Custom (Ukuran, Warna/Batik Tulis, maupun Model Khusus)
         if intent == "custom_order":
             wa_custom = build_whatsapp_handoff_url(
                 settings.company_whatsapp_number,
@@ -323,7 +713,7 @@ class PartnerAssistantOrchestrator:
                 whatsapp_handoff_url=wa_custom,
             )
 
-        # 3. Lokasi Bengkel / Alamat / Jam Operasional
+        # 4. Lokasi Bengkel / Alamat / Jam Operasional
         if intent == "location_hours":
             loc_text = (
                 "Informasi lokasi dan jam kerja Kerajinan Maltajaya:\n"
@@ -343,10 +733,88 @@ class PartnerAssistantOrchestrator:
                 whatsapp_handoff_url=None,
             )
 
-        # 4. Cek Ketersediaan Produk & Stok -> Live Stock Banding + FAISS RAG
+        # 5. Permintaan Foto Produk / Katalog PDF / Kontak WA Admin
+        if intent in {"photo_catalog_request", "whatsapp_contact_request"}:
+            wa_photo = build_whatsapp_handoff_url(
+                settings.company_whatsapp_number,
+                f"Halo {settings.company_whatsapp_label}, mohon dibantu foto produk dan informasi katalog Maltajaya ({clean_q[:100]}).",
+            )
+            if intent == "photo_catalog_request":
+                msg_text = (
+                    "Layanan chat ini menampilkan daftar seri dan status ketersediaan stok terkini. "
+                    "Untuk melihat foto asli tiap produk, detail rias wajah/warna (seperti klasik, ivory, mutiara, atau batik tulis), "
+                    f"maupun katalog lengkap, silakan tekan tombol WhatsApp di bawah agar {settings.company_whatsapp_label} dapat langsung mengirimkan fotonya."
+                )
+            else:
+                msg_text = (
+                    f"Anda dapat langsung terhubung dengan {settings.company_whatsapp_label} melalui tombol WhatsApp resmi di bawah "
+                    "untuk konsultasi produk, foto barang siap kirim, daftar harga, maupun pembuatan nota pesanan."
+                )
+            return AssistantQueryResult(
+                query=clean_q,
+                refused_out_of_context=False,
+                detected_intent="pemesanan_nota",
+                intent_confidence=1.0,
+                routed_to="whatsapp_order_handoff",
+                answer=msg_text,
+                provider="catalog_contact_guide",
+                is_fallback=False,
+                whatsapp_handoff_url=wa_photo,
+            )
+
+        # 6. Rentang Ukuran Terkecil s.d. Terbesar
+        if intent == "size_range_info":
+            size_text = (
+                "Pilihan rentang ukuran kerajinan yang diproduksi di Maltajaya:\n"
+                "• Patung rohani fiberglass: mulai ukuran terkecil 4 cm (patung mini/meja) hingga ukuran besar 300 cm (3 meter untuk gereja, kapel, dan gua Maria).\n"
+                "• Salib dinding & salib meja kayu: mulai ukuran mini 15 cm hingga salib altar/gereja besar 250 cm (2,5 meter).\n\n"
+                "Silakan ketik nama tokoh atau jenis salib beserta ukuran yang Anda cari untuk mengecek stok siap kirimnya."
+            )
+            return AssistantQueryResult(
+                query=clean_q,
+                refused_out_of_context=False,
+                detected_intent="tanya_produk_stok",
+                intent_confidence=1.0,
+                routed_to="rag_knowledge_base",
+                answer=size_text,
+                provider="size_range_guide",
+                is_fallback=False,
+                whatsapp_handoff_url=None,
+            )
+
+        # 7. Informasi Bahan, Pilihan Warna/Batik, & Ketahanan Luar Ruangan (Outdoor)
+        if intent == "material_color_outdoor_info":
+            asks_outdoor = any(w in norm_q for w in ("outdoor", "luar ruangan", "hujan", "panas", "kehujanan", "kepanasan", "kuat", "tahan"))
+            if asks_outdoor:
+                spec_text = (
+                    "Patung Maltajaya dibuat dari bahan fiberglass (resin) tebal berkualitas yang kokoh ditempatkan di dalam ruangan "
+                    "maupun area semi-terbuka seperti gua Maria, kapel, dan taman doa.\n\n"
+                    "Apabila patung akan dipasang di ruang terbuka yang terkena panas matahari dan hujan langsung terus-menerus, "
+                    "sampaikan kepada Admin saat memesan agar dapat diberikan lapisan pelindung cat khusus luar ruangan."
+                )
+            else:
+                spec_text = (
+                    "Spesifikasi bahan dan pilihan warna kerajinan Maltajaya:\n"
+                    "• Bahan utama: Patung, relief, dan tempat lilin menggunakan fiberglass pilihan yang halus dan kokoh; sedangkan salib menggunakan Kayu Jati, Kayu Sono (Sonokeling), dan Kayu Hitam.\n"
+                    "• Pilihan warna & motif: Klasik, Warna Halus, Putih, Ivory, Mutiara, Biru, Emas, Perak, Tembaga, Fosfor (menyala di ruang gelap), hingga lukis motif Batik Tulis khas Yogyakarta."
+                )
+            return AssistantQueryResult(
+                query=clean_q,
+                refused_out_of_context=False,
+                detected_intent="info_pengiriman_prosedur",
+                intent_confidence=1.0,
+                routed_to="rag_knowledge_base",
+                answer=spec_text,
+                provider="product_material_guide",
+                is_fallback=False,
+                whatsapp_handoff_url=None,
+            )
+
+        # 8. Cek Ketersediaan Produk & Stok -> Live Stock Banding + Konteks Multi-Giliran
         if intent == "tanya_produk_stok":
-            stock_info = self.stock_service.search_availability(clean_q, settings=settings, max_results=12)
-            rag_hits = self.rag_service.retrieve(clean_q, settings=settings, top_k=2)
+            search_q = self._build_contextual_search_query(clean_q, norm_q, prior_ctx, catalog_vocab)
+            stock_info = self.stock_service.search_availability(search_q, settings=settings, max_results=12)
+            rag_hits = self.rag_service.retrieve(search_q, settings=settings, top_k=2)
             ans_text, prov, is_fb = self._format_stock_response(
                 query=clean_q,
                 stock_info=stock_info,
@@ -375,54 +843,23 @@ class PartnerAssistantOrchestrator:
                 ],
             )
 
-        # 5. Pertanyaan Harga, Pembayaran/Tempo, atau Cara Pemesanan
+        # 9. Pertanyaan Harga (Murah/Mahal/Kisaran/Spesifik), Minimal Order, COD, Tempo, & Pemesanan
         if intent == "pemesanan_nota":
-            stock_info = self.stock_service.search_availability(clean_q, settings=settings, max_results=3)
-            wa_url = stock_info["whatsapp_handoff_url"]
-            matched = stock_info["matched_items"]
-            q_mode = stock_info.get("query_mode")
-
-            asks_price = any(w in norm_q for w in ("harga", "pricelist", "ongkir", "biaya", "diskon", "grosir"))
-            asks_payment_tempo = any(w in norm_q for w in ("tempo", "termin", "cicil", "cicilan", "transfer", "rekening", "dp", "pembayaran"))
-            is_how_to_order = any(w in norm_q for w in ("bagaimana", "cara", "prosedur", "langkah"))
-
-            if asks_payment_tempo and not asks_price:
-                answer_text = (
-                    "Ketentuan pembayaran pesanan di Maltajaya:\n"
-                    "1. Pemesanan umum, gereja, maupun pembelian awal dilayani dengan pembayaran tunai/transfer setelah rincian nota dan ongkos kirim disepakati.\n"
-                    "2. Khusus toko rohani langganan tetap yang telah terdaftar, tersedia fasilitas pembayaran nota tempo sesuai kesepakatan jatuh tempo.\n\n"
-                    f"Silakan tekan tombol WhatsApp di bawah untuk konfirmasi pesanan bersama {settings.company_whatsapp_label}."
-                )
-            elif is_how_to_order and q_mode == "broad_overview":
-                answer_text = (
-                    "Cara pemesanan produk di Maltajaya:\n"
-                    "1. Sampaikan nama patung atau salib beserta ukuran dan jumlah yang dibutuhkan (termasuk bila ingin ukuran atau warna custom).\n"
-                    "2. Admin akan menginformasikan rincian harga, ongkos kirim, serta pilihan pembayaran (tunai atau tempo bagi toko langganan).\n"
-                    "3. Setelah disepakati, pesanan langsung dibuatkan nota resmi untuk segera dikemas dan dikirim.\n\n"
-                    f"Silakan tekan tombol WhatsApp di bawah untuk langsung terhubung dengan {settings.company_whatsapp_label}."
-                )
-            elif asks_price:
-                item_line = ""
-                if matched and q_mode == "specific_search":
-                    top_m = matched[0]
-                    item_line = f"Status stok {top_m['display_label']}: {top_m['availability_text']}.\n\n"
-                answer_text = (
-                    f"{item_line}"
-                    "Rincian harga menyesuaikan ukuran, pilihan warna/rias (seperti klasik, mutiara, atau batik tulis), "
-                    "serta jumlah pengambilan (satuan maupun harga khusus toko langganan).\n\n"
-                    f"Silakan tekan tombol WhatsApp di bawah agar {settings.company_whatsapp_label} dapat langsung mengirimkan daftar harga dan hitungan ongkos kirimnya."
-                )
-            else:
-                item_summary = ""
-                if matched and q_mode == "specific_search":
-                    top_m = matched[0]
-                    item_summary = f"Produk yang ditanyakan: {top_m['display_label']} ({top_m['availability_text']}).\n\n"
-                answer_text = (
-                    f"{item_summary}"
-                    "Untuk informasi harga, perhitungan ongkos kirim ekspedisi, "
-                    f"serta pembuatan nota pesanan, silakan lanjutkan melalui tombol WhatsApp {settings.company_whatsapp_label} di bawah."
-                )
-
+            # Hanya wariskan entitas produk spesifik bila pengguna tidak sedang menanyakan paling murah/mahal umum
+            submode = _classify_price_submode(norm_q)
+            search_q = (
+                clean_q
+                if submode in {"cheapest", "most_expensive"}
+                else self._build_contextual_search_query(clean_q, norm_q, prior_ctx, catalog_vocab)
+            )
+            stock_info = self.stock_service.search_availability(search_q, settings=settings, max_results=3)
+            answer_text, wa_url = self._format_price_order_response(
+                clean_q=clean_q,
+                norm_q=norm_q,
+                stock_info=stock_info,
+                prior_ctx=prior_ctx,
+                settings=settings,
+            )
             return AssistantQueryResult(
                 query=clean_q,
                 refused_out_of_context=False,
@@ -433,10 +870,10 @@ class PartnerAssistantOrchestrator:
                 provider=stock_info["source_mode"],
                 is_fallback=False,
                 whatsapp_handoff_url=wa_url,
-                matched_products=[MatchedProductItem(**m) for m in matched],
+                matched_products=[MatchedProductItem(**m) for m in stock_info["matched_items"]],
             )
 
-        # 6. Pertanyaan Pengiriman, Packing Peti Kayu, Estimasi Pengerjaan, & Perawatan -> FAISS RAG
+        # 10. Pertanyaan Pengiriman, Packing Peti Kayu, Estimasi Pengerjaan, & Perawatan -> FAISS RAG
         rag_res = self.rag_service.answer_question(clean_q, settings=settings, top_k=3)
         return AssistantQueryResult(
             query=clean_q,

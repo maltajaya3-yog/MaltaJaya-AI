@@ -50,6 +50,10 @@ NON_ENTITY_FOLLOWERS = {
     "khusus", "untuk", "buat", "di", "ke", "dari", "dan", "atau", "berapa", "gimana",
     "bagaimana", "sekarang", "hari", "minggu", "bulan", "kalau", "jika", "bisa", "tidak",
     "belum", "sudah", "rohani", "katolik", "kristen", "kayu", "fiberglass", "fiber", "resin",
+    "paling", "murah", "mahal", "termurah", "termahal", "harga", "berapaan", "kisaran",
+    "budget", "bujet", "ukuran", "warna", "bahan", "model", "motif", "jenis", "macam",
+    "varian", "koleksi", "katalog", "satuan", "ecer", "eceran", "grosir", "asli", "baru",
+    "lama", "outdoor", "indoor", "sini", "situ", "sana", "kami", "kita", "anda", "saja",
 }
 
 NON_SCULPTURE_ITEMS = {

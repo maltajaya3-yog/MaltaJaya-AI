@@ -268,3 +268,126 @@ def test_out_of_context_guardrail_scenarios(orchestrator, cfg, query):
     assert res.refused_out_of_context is True, f"Should refuse OOC query: {query}"
     assert res.routed_to == "guardrail_refusal"
     assert res.whatsapp_handoff_url is None
+
+
+@pytest.mark.parametrize(
+    "query,expected_phrase",
+    [
+        ("patung di sini paling murah berapa sih", "mulai puluhan ribu rupiah"),
+        ("kalo paling mahal berapa", "jutaan hingga puluhan juta rupiah"),
+        ("salib paling murah berapa?", "belasan hingga puluhan ribu rupiah"),
+        ("salib kayu paling mahal berapaan?", "ratusan ribu hingga beberapa juta rupiah"),
+        ("kisaran harga patung dan salib berapaan?", "Kisaran umum harga kerajinan"),
+        ("budget 300 ribu dapet patung ukuran berapa?", "Kisaran umum harga kerajinan"),
+        ("patung bunda maria 60 cm berapa?", "Status stok Patung Bunda Maria"),
+        ("patung pieta 35 cm piro?", "Status stok Patung Pieta"),
+        ("minimal beli berapa pcs? bisa beli satuan ga?", "Pembelian satuan (ecer)"),
+        ("bisa bayar cod ga kak?", "belum melayani COD"),
+    ],
+)
+def test_cheapest_most_expensive_budget_min_order_and_cod_queries(
+    orchestrator, cfg, query, expected_phrase
+):
+    res = orchestrator.handle_query(query, settings=cfg)
+    assert res.refused_out_of_context is False, f"Unexpectedly refused: {query}"
+    assert res.routed_to == "whatsapp_order_handoff"
+    assert expected_phrase in res.answer, f"Query={query}\nAnswer={res.answer}"
+    assert "Koleksi patung siap kirim" not in res.answer
+    assert res.whatsapp_handoff_url is not None
+    _assert_clean_buyer_text(res.answer)
+
+
+def test_multiturn_price_followup_conversation(orchestrator, cfg):
+    # Giliran 1: Tanya patung paling murah
+    q1 = "patung di sini paling murah berapa sih"
+    r1 = orchestrator.handle_query(q1, settings=cfg, history=[])
+    assert r1.refused_out_of_context is False
+    assert "koleksi patung paling terjangkau" in r1.answer.lower()
+    assert "puluhan ribu" in r1.answer.lower()
+
+    hist1 = [
+        {"role": "user", "content": q1},
+        {"role": "assistant", "content": r1.answer},
+    ]
+
+    # Giliran 2: Tanya lanjutan "kalo paling mahal berapa" tanpa mengulang kata "patung"
+    q2 = "kalo paling mahal berapa"
+    r2 = orchestrator.handle_query(q2, settings=cfg, history=hist1)
+    assert r2.refused_out_of_context is False
+    assert "koleksi patung ukuran terbesar" in r2.answer.lower()
+    assert "puluhan juta" in r2.answer.lower()
+
+    hist2 = hist1 + [
+        {"role": "user", "content": q2},
+        {"role": "assistant", "content": r2.answer},
+    ]
+
+    # Giliran 3: Ganti kategori singkat "kalo salibnya?" -> mewarisi konteks paling mahal pada salib
+    q3 = "kalo salibnya?"
+    r3 = orchestrator.handle_query(q3, settings=cfg, history=hist2)
+    assert r3.refused_out_of_context is False
+    assert "koleksi salib kayu ukuran terbesar" in r3.answer.lower()
+    _assert_clean_buyer_text(r3.answer)
+
+
+def test_multiturn_product_size_and_price_ellipsis_and_ooc_safety(orchestrator, cfg):
+    # Giliran 1: Tanya seri Patung Yesus
+    q1 = "ada patung yesus apa aja"
+    r1 = orchestrator.handle_query(q1, settings=cfg, history=[])
+    assert "Patung Hati Kudus Yesus" in r1.answer
+
+    hist = [
+        {"role": "user", "content": q1},
+        {"role": "assistant", "content": r1.answer},
+    ]
+
+    # Giliran 2: "kalo yang 60 cm ready ga?" -> tetap fokus pada Patung Yesus 60 cm (bukan Bunda Maria)
+    q2 = "kalo yang 60 cm ready ga?"
+    r2 = orchestrator.handle_query(q2, settings=cfg, history=hist)
+    assert r2.refused_out_of_context is False
+    assert "Yesus" in r2.answer
+    assert "Bunda Maria" not in r2.answer
+
+    hist += [
+        {"role": "user", "content": q2},
+        {"role": "assistant", "content": r2.answer},
+    ]
+
+    # Giliran 3: "itu berapa?" -> menjawab info harga produk Yesus tersebut
+    q3 = "itu berapa?"
+    r3 = orchestrator.handle_query(q3, settings=cfg, history=hist)
+    assert r3.refused_out_of_context is False
+    assert r3.routed_to == "whatsapp_order_handoff"
+    assert "Yesus" in r3.answer
+
+    # Giliran 4: Pertanyaan luar konteks di tengah percakapan tetap wajib ditolak!
+    q4 = "besok sore di jogja hujan ga?"
+    r4 = orchestrator.handle_query(q4, settings=cfg, history=hist)
+    assert r4.refused_out_of_context is True
+    assert r4.routed_to == "guardrail_refusal"
+
+
+@pytest.mark.parametrize(
+    "query,expected_phrase,expect_wa",
+    [
+        ("kalau patungnya pecah di jalan pas dikirim gimana?", "2 x 24 jam", False),
+        ("ada garansi ga kalau patah waktu pengiriman?", "jaminan penanganan", False),
+        ("patung paling kecil ukuran berapa?", "mulai ukuran terkecil 4 cm", False),
+        ("ukuran paling gede berapa meter?", "300 cm", False),
+        ("bahannya terbuat dari apa aja ya?", "fiberglass pilihan", False),
+        ("pilihan warnanya ada apa aja?", "Batik Tulis", False),
+        ("patungnya kuat buat outdoor kena hujan panas ga?", "lapisan pelindung cat khusus luar ruangan", False),
+        ("bisa minta foto asli produknya ga?", "mengirimkan fotonya", True),
+        ("minta nomor wa admin dong", "tombol WhatsApp resmi di bawah", True),
+    ],
+)
+def test_warranty_size_range_material_outdoor_and_photo_queries(
+    orchestrator, cfg, query, expected_phrase, expect_wa
+):
+    res = orchestrator.handle_query(query, settings=cfg)
+    assert res.refused_out_of_context is False
+    # Pastikan pertanyaan hipotesis kerusakan pra-beli tidak memicu eskalasi keluhan Pak Mahmudi
+    assert res.routed_to != "owner_complaint_escalation"
+    assert expected_phrase in res.answer, f"Query={query}\nAnswer={res.answer}"
+    assert (res.whatsapp_handoff_url is not None) is expect_wa
+    _assert_clean_buyer_text(res.answer)
