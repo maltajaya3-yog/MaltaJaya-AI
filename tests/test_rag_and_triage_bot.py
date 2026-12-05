@@ -77,7 +77,8 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
     assert "Patung Yesus:" in overview_res.answer
     assert "Patung Keluarga Kudus:" in overview_res.answer
     assert "Patung Santo & Santa:" in overview_res.answer
-    assert "1.700 variasi patung" in overview_res.answer
+    assert "1.700 variasi" in overview_res.answer
+    assert "custom" in overview_res.answer.lower()
 
     # 1c. Tokoh spesifik yang belum ada di stok siap kirim ("ada patung santo lukas?") diarahkan ke pesanan cetak
     unstocked_res = orch.handle_query(

@@ -6,6 +6,7 @@ from sklearn.base import BaseEstimator, TransformerMixin
 SHORTHAND_MAP = {
     "sdh": "sudah",
     "udah": "sudah",
+    "udh": "sudah",
     "blm": "belum",
     "blom": "belum",
     "tdk": "tidak",
@@ -13,6 +14,9 @@ SHORTHAND_MAP = {
     "gak": "tidak",
     "ga": "tidak",
     "gk": "tidak",
+    "nggak": "tidak",
+    "enggak": "tidak",
+    "kagak": "tidak",
     "trf": "transfer",
     "tf": "transfer",
     "dpn": "depan",
@@ -22,16 +26,97 @@ SHORTHAND_MAP = {
     "lg": "lagi",
     "krn": "karena",
     "utk": "untuk",
+    "buat": "untuk",
     "yg": "yang",
     "dgn": "dengan",
+    "ama": "sama",
+    "sm": "sama",
     "brg": "barang",
     "byr": "bayar",
     "hub": "hubungi",
     "wa": "whatsapp",
     "nomer": "nomor",
+    "no": "nomor",
     "tlp": "telepon",
     "telp": "telepon",
+    "skrg": "sekarang",
+    "skg": "sekarang",
+    "brp": "berapa",
+    "gmn": "bagaimana",
+    "gimana": "bagaimana",
+    "bs": "bisa",
+    "bkn": "bikin",
+    "psn": "pesan",
+    "pesen": "pesan",
+    "krm": "kirim",
+    "ongkirnya": "ongkir",
+    "harganya": "harga",
+    "hrg": "harga",
+    "stoknya": "stok",
+    "patungnya": "patung",
+    "salibnya": "salib",
+    "ukurannya": "ukuran",
+    "warnanya": "warna",
+    "bahannya": "bahan",
+    "katalognya": "katalog",
+    "alamatnya": "alamat",
+    "lokasinya": "lokasi",
+    "kastem": "custom",
+    "kustom": "custom",
+    "req": "request",
+    "merawat": "perawatan",
+    "rawat": "perawatan",
+    "packing": "pengemasan",
+    "kemas": "pengemasan",
+    "jogja": "yogyakarta",
+    "yogya": "yogyakarta",
 }
+
+SUFFIX_STRIP_ROOTS = {
+    "patung",
+    "salib",
+    "stok",
+    "stock",
+    "harga",
+    "hrg",
+    "ukuran",
+    "bahan",
+    "warna",
+    "katalog",
+    "nota",
+    "peti",
+    "kayu",
+    "kiriman",
+    "kirim",
+    "pesanan",
+    "pesan",
+    "pesen",
+    "order",
+    "beli",
+    "bikin",
+    "custom",
+    "kastem",
+    "alamat",
+    "lokasi",
+    "gudang",
+    "bengkel",
+    "toko",
+    "gambar",
+    "foto",
+    "ongkir",
+    "packing",
+    "kemas",
+}
+
+
+def _strip_enclitic(tok: str) -> str:
+    for suf in ("nya", "lah", "kah"):
+        if tok.endswith(suf) and len(tok) > len(suf) + 2:
+            stem = tok[: -len(suf)]
+            if stem in SUFFIX_STRIP_ROOTS or stem in SHORTHAND_MAP:
+                return SHORTHAND_MAP.get(stem, stem)
+    return tok
+
 
 TOKEN_CLEAN_RE = re.compile(r"[^a-z0-9\s]")
 MULTI_SPACE_RE = re.compile(r"\s+")
@@ -40,12 +125,18 @@ MULTI_SPACE_RE = re.compile(r"\s+")
 def normalize_indonesian_text(text: str) -> str:
     lowered = str(text or "").lower().strip()
     cleaned = TOKEN_CLEAN_RE.sub(" ", lowered)
-    tokens = [SHORTHAND_MAP.get(tok, tok) for tok in cleaned.split() if tok]
-    return MULTI_SPACE_RE.sub(" ", " ".join(tokens)).strip()
+    out_tokens: List[str] = []
+    for raw_tok in cleaned.split():
+        if not raw_tok:
+            continue
+        mapped = SHORTHAND_MAP.get(raw_tok, raw_tok)
+        stemmed = _strip_enclitic(mapped)
+        out_tokens.append(SHORTHAND_MAP.get(stemmed, stemmed))
+    return MULTI_SPACE_RE.sub(" ", " ".join(out_tokens)).strip()
 
 
 class IndonesianTextNormalizer(BaseEstimator, TransformerMixin):
-    """Normalisasi teks dan singkatan operasional staf berbahasa Indonesia."""
+    """Normalisasi teks dan singkatan percakapan Bahasa Indonesia sehari-hari."""
 
     def fit(self, X: Iterable[str], y=None):
         return self

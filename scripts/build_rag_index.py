@@ -24,7 +24,10 @@ def build_and_save_index(provider: str = "auto") -> dict:
     if not chunks:
         raise RuntimeError(f"Tidak ditemukan dokumen SOP pada {KNOWLEDGE_BASE_DIR}")
 
-    texts = [c["content"] for c in chunks]
+    texts = [
+        f"{c['document_title']} {c['section_title']}\n{c['content']}"
+        for c in chunks
+    ]
     ARTIFACTS_DIR.mkdir(parents=True, exist_ok=True)
 
     # Selalu bangun dan simpan local SVD vectorizer sebagai cadangan maupun default ringan

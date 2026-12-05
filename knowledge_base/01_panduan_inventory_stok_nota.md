@@ -13,6 +13,6 @@ Kerajinan Maltajaya memproduksi benda-benda rohani untuk melayani toko rohani la
    - Tersedia Salib Dinding/Gantung Kayu, Salib Meja/Duduk Kayu, Salib Benedict's, Salib Benedict's Medali Kayu, serta Salib Motif Malta (baik dengan korpus Katolik maupun salib polos Kristen tanpa korpus).
    - Pilihan bahan kayu: Kayu Jati, Kayu Sono (Sonokeling), dan Kayu Hitam dengan warna coklat alami, klasik, emas, perak, atau tembaga.
 
-## Pemeriksaan Kualitas dan Perawatan Produk
-1. Setiap patung dan salib diperiksa kerapian bentuk, sambungan kayu, serta kehalusan cat dan rias wajahnya sebelum masuk ke gudang barang siap kirim.
-2. Tips perawatan: letakkan patung dan salib di ruang teduh yang kering, hindari terik matahari langsung terus-menerus, dan bersihkan debu menggunakan kuas halus atau kain kering lembut tanpa cairan kimia keras.
+## Pemeriksaan Kualitas dan Cara Merawat Produk (Perawatan Agar Awet)
+1. Setiap patung fiberglass dan salib kayu diperiksa kerapian bentuk, sambungan kayu, serta kehalusan cat dan rias wajahnya sebelum masuk ke gudang barang siap kirim.
+2. Tips perawatan agar patung dan salib tetap awet: letakkan di ruang teduh yang kering, hindari terik matahari langsung terus-menerus, dan bersihkan debu menggunakan kuas halus atau kain kering lembut tanpa cairan kimia keras.

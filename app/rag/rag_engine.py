@@ -76,31 +76,15 @@ def chunk_markdown_documents(kb_dir: Path = KNOWLEDGE_BASE_DIR) -> List[Dict[str
 
 
 def build_local_embedding_pipeline(texts: List[str]) -> Tuple[Pipeline, np.ndarray]:
-    tfidf = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)
-    norm_step = IndonesianTextNormalizer()
-    normalized_texts = norm_step.transform(texts)
-    X_tfidf = tfidf.fit_transform(normalized_texts)
-
-    max_comp = min(64, X_tfidf.shape[0] - 1, X_tfidf.shape[1] - 1)
-    if max_comp >= 4:
-        pipe = Pipeline(
-            [
-                ("norm", IndonesianTextNormalizer()),
-                ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
-                ("svd", TruncatedSVD(n_components=max_comp, random_state=42)),
-                ("l2", Normalizer(copy=False)),
-            ]
-        )
-    else:
-        pipe = Pipeline(
-            [
-                ("norm", IndonesianTextNormalizer()),
-                ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
-                ("l2", Normalizer(copy=False)),
-            ]
-        )
-
-    dense = np.asarray(pipe.fit_transform(texts), dtype=np.float32)
+    pipe = Pipeline(
+        [
+            ("norm", IndonesianTextNormalizer()),
+            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
+            ("l2", Normalizer(copy=False)),
+        ]
+    )
+    mat = pipe.fit_transform(texts)
+    dense = np.asarray(mat.toarray() if hasattr(mat, "toarray") else mat, dtype=np.float32)
     faiss.normalize_L2(dense)
     return pipe, dense
 
@@ -166,7 +150,11 @@ class InternalRAGService:
 
         if self._local_vectorizer is None:
             raise RuntimeError("Vektorisasi lokal RAG belum dimuat.")
-        vec = np.asarray(self._local_vectorizer.transform([query]), dtype=np.float32)
+        raw_vec = self._local_vectorizer.transform([query])
+        vec = np.asarray(
+            raw_vec.toarray() if hasattr(raw_vec, "toarray") else raw_vec,
+            dtype=np.float32,
+        )
         faiss.normalize_L2(vec)
         return vec
 

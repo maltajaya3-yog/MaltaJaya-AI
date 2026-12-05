@@ -10,32 +10,51 @@ from urllib.parse import quote
 import httpx
 
 from app.config import DATA_DIR, Settings
+from app.ml.text_utils import normalize_indonesian_text
 
 logger = logging.getLogger(__name__)
 
-SKU_PATTERN = re.compile(r"\b([a-zA-Z]{1,4}-\d{2,4})\b")
-QTY_PATTERN = re.compile(r"\b(\d{1,4})\s*(pcs|unit|buah|biji|patung|salib|set)\b", re.IGNORECASE)
-SIZE_PATTERN = re.compile(r"\b(\d{2,3})\s*(cm|meter|m)\b", re.IGNORECASE)
+SKU_PATTERN = re.compile(
+    r"\b((?:p|pm|pml|pmt|py|pkk|pss|ppt|prj|pnt|ptl|s|sdk|smk|sbd|sbm|smm)-\d{2,4})\b",
+    re.IGNORECASE,
+)
+QTY_PATTERN = re.compile(r"\b(\d{1,4})\s*(pcs|unit|buah|biji|patung|salib|set|lusin)\b", re.IGNORECASE)
+SIZE_PATTERN = re.compile(r"\b(\d{1,3}(?:[.,]\d+)?)\s*(cm|meter|m)\b", re.IGNORECASE)
+
+BROAD_OVERVIEW_PATTERNS = re.compile(
+    r"\b(?:apa\s+aja|apa\s+saja|ada\s+apa|jual\s+apa|punya\s+apa|stok\s+apa|"
+    r"produk\s+apa|barang\s+apa|koleksi|katalog|daftar|list|macam|jenis|varian|pilihan|semua)\b",
+    re.IGNORECASE,
+)
+
+NAMED_ENTITY_PREFIX_RE = re.compile(
+    r"\b(?:santo|santa|st\.?|frater|fr\.?|pastor|romo|bunda|dewi|kayu|motif)\s+([a-z]{3,})\b",
+    re.IGNORECASE,
+)
+
+DIRECT_PRODUCT_NOUN_RE = re.compile(
+    r"\b(?:patung|salib)\s+([a-z]{3,})\b",
+    re.IGNORECASE,
+)
 
 GENERIC_CATEGORY_WORDS = {"patung", "salib"}
 GENERIC_MATERIAL_WORDS = {"fiberglass", "resin", "cm"}
 
-# Kata percakapan umum Bahasa Indonesia yang bukan nama tokoh/seri patung
-CONVERSATIONAL_WORDS = {
-    "apakah", "apa", "aja", "saja", "macam", "jenis", "varian", "koleksi", "model",
-    "daftar", "list", "pilihan", "semua", "seluruh", "katalog", "ready", "stok",
-    "stock", "tersedia", "siap", "kirim", "ada", "masih", "mau", "ingin", "tanya",
-    "cek", "lihat", "tampilkan", "kasih", "berikan", "tolong", "info", "infokan",
-    "ketersediaan", "gudang", "bantul", "maltajaya", "untuk", "kebutuhan", "ambil",
-    "pesan", "order", "beli", "berapa", "ukuran", "size", "tinggi", "bahan", "kode",
-    "produk", "barang", "jadi", "saat", "ini", "sekarang", "hari", "minggu", "bulan",
-    "kami", "saya", "aku", "kita", "toko", "gereja", "paroki", "kalau", "jika",
-    "bila", "butuh", "perlu", "cukup", "tidak", "nggak", "enggak", "belum", "sudah",
-    "bisa", "boleh", "ya", "dong", "deh", "nih", "kak", "pak", "bu", "mas", "mbak",
-    "min", "admin", "gan", "bro", "dan", "atau", "yang", "di", "ke", "dari", "pada",
-    "dengan", "buat", "punya", "jual", "cari", "kira", "pcs", "unit", "buah", "biji",
-    "cara", "langkah", "prosedur", "grosir", "ecer", "mitra", "rekanan", "langganan",
-    "pemesanan", "pembelian", "nota", "harga",
+NON_ENTITY_FOLLOWERS = {
+    "apa", "aja", "saja", "yang", "ready", "stok", "stock", "tersedia", "siap", "kirim",
+    "ada", "masih", "itu", "ini", "sih", "kok", "dong", "deh", "nih", "tuh", "kan", "lah",
+    "kah", "ya", "kak", "pak", "bu", "mas", "mbak", "min", "admin", "gan", "bro", "cuy",
+    "bos", "kami", "saya", "aku", "kita", "kalian", "maltajaya", "bantul", "yogyakarta",
+    "toko", "gereja", "paroki", "kapel", "rumah", "kamar", "meja", "dinding", "gantung",
+    "duduk", "besar", "kecil", "mini", "tinggi", "murah", "bagus", "halus", "custom",
+    "khusus", "untuk", "buat", "di", "ke", "dari", "dan", "atau", "berapa", "gimana",
+    "bagaimana", "sekarang", "hari", "minggu", "bulan", "kalau", "jika", "bisa", "tidak",
+    "belum", "sudah", "rohani", "katolik", "kristen", "kayu", "fiberglass", "fiber", "resin",
+}
+
+NON_SCULPTURE_ITEMS = {
+    "rosario", "alkitab", "buku", "hosti", "piala", "kasula", "stola", "kalung",
+    "gelang", "lonceng", "gong", "dupa", "wiruk", "patung budha", "budha", "ganesha",
 }
 
 SYNONYM_MAP = {
@@ -123,6 +142,9 @@ def extract_requested_quantity(query: str) -> Optional[int]:
     if not match:
         return None
     val = int(match.group(1))
+    unit = match.group(2).lower()
+    if unit == "lusin":
+        val *= 12
     return val if val > 0 else None
 
 
@@ -130,11 +152,12 @@ def extract_size_hint(query: str) -> Optional[str]:
     match = SIZE_PATTERN.search(query)
     if not match:
         return None
-    num = int(match.group(1))
+    raw_num = float(match.group(1).replace(",", "."))
     unit = match.group(2).lower()
-    if unit in {"meter", "m"} and num <= 3:
-        return f"{num * 100} cm"
-    return f"{num} cm"
+    if unit in {"meter", "m"} and raw_num <= 5.0:
+        cm_val = int(round(raw_num * 100))
+        return f"{cm_val} cm"
+    return f"{int(round(raw_num))} cm"
 
 
 def mask_stock_to_band(
@@ -156,7 +179,7 @@ def mask_stock_to_band(
 
 
 def build_grouped_overview_lines(items: List[Dict[str, Any]], only_ready: bool = False) -> List[str]:
-    """Rangkum stok puluhan SKU menjadi daftar per lini produk yang padat dan mudah dibaca pembeli."""
+    """Rangkum stok puluhan SKU menjadi daftar per lini produk yang padat dan mudah dibaca pelanggan."""
     grouped: "OrderedDict[str, OrderedDict[str, List[str]]]" = OrderedDict()
     for it in items:
         qty = int(it.get("current_stock") or 0)
@@ -188,8 +211,10 @@ def build_grouped_overview_lines(items: List[Dict[str, Any]], only_ready: bool =
     return summary_lines
 
 
-def build_grouped_model_lines(banded_items: List[Dict[str, Any]]) -> List[str]:
-    """Kelompokkan item hasil pencarian spesifik yang memiliki nama sama tetapi beda ukuran/warna."""
+def build_grouped_model_lines(
+    banded_items: List[Dict[str, Any]],
+    show_explicit_availability: bool = False,
+) -> List[str]:
     grouped: "OrderedDict[str, List[Dict[str, Any]]]" = OrderedDict()
     for m in banded_items:
         nm = m["name"]
@@ -202,20 +227,15 @@ def build_grouped_model_lines(banded_items: List[Dict[str, Any]]) -> List[str]:
         if len(variants) == 1:
             v = variants[0]
             label = v.get("display_label") or nm
-            if v["availability_band"] == "pre_order":
-                lines.append(f"• {label} — Pesanan Cetak")
-            elif v["availability_band"] == "limited_stock":
-                lines.append(f"• {label} — Stok Terbatas")
+            if show_explicit_availability or v["availability_band"] in {"pre_order", "limited_stock"}:
+                lines.append(f"• {label} — {v['availability_text']}")
             else:
                 lines.append(f"• {label}")
         else:
             ready_specs = []
             po_specs = []
             for v in variants:
-                spec_parts = [
-                    p for p in (v["size_label"], v["variant_label"])
-                    if p and p != "-"
-                ]
+                spec_parts = [p for p in (v["size_label"], v["variant_label"]) if p and p != "-"]
                 spec_txt = " ".join(spec_parts)
                 if v["availability_band"] == "pre_order":
                     po_specs.append(spec_txt)
@@ -231,7 +251,7 @@ def build_grouped_model_lines(banded_items: List[Dict[str, Any]]) -> List[str]:
 
 
 class LiveStockBandingService:
-    """Pencari ketersediaan produk berbasis kamus entitas katalog & pengelompokan lini produk."""
+    """Pencari ketersediaan produk berbasis kamus entitas katalog & pengelompokan lini pabrik."""
 
     def __init__(
         self,
@@ -275,10 +295,33 @@ class LiveStockBandingService:
                     and not norm.isdigit()
                     and norm not in GENERIC_CATEGORY_WORDS
                     and norm not in GENERIC_MATERIAL_WORDS
-                    and norm not in CONVERSATIONAL_WORDS
+                    and norm not in NON_ENTITY_FOLLOWERS
                 ):
                     vocab.add(norm)
+        # Tambahkan kata penempatan/varian penting yang sah dicari pelanggan pada salib/patung
+        vocab.update({"altar", "dinding", "meja", "duduk", "gantung"})
         return vocab
+
+    @staticmethod
+    def _detect_explicit_unstocked_entity(norm_query: str, catalog_vocab: Set[str]) -> Optional[str]:
+        """Deteksi hanya jika pelanggan menyebut nama tokoh/kayu spesifik yang memang belum ada di stok."""
+        if BROAD_OVERVIEW_PATTERNS.search(norm_query):
+            return None
+
+        for match in NAMED_ENTITY_PREFIX_RE.finditer(norm_query):
+            candidate = SYNONYM_MAP.get(match.group(1).lower(), match.group(1).lower())
+            if candidate not in catalog_vocab and candidate not in NON_ENTITY_FOLLOWERS:
+                return candidate
+
+        for match in DIRECT_PRODUCT_NOUN_RE.finditer(norm_query):
+            candidate = SYNONYM_MAP.get(match.group(1).lower(), match.group(1).lower())
+            if (
+                candidate not in catalog_vocab
+                and candidate not in NON_ENTITY_FOLLOWERS
+                and candidate not in {"santo", "santa", "st", "bunda"}
+            ):
+                return candidate
+        return None
 
     def _get_backend_token(self, settings: Settings) -> Optional[str]:
         base = settings.backend_api_base_url.strip().rstrip("/")
@@ -343,7 +386,8 @@ class LiveStockBandingService:
         if not self.is_loaded:
             self.load()
 
-        requested_qty = extract_requested_quantity(query)
+        norm_q = normalize_indonesian_text(query)
+        requested_qty = extract_requested_quantity(norm_q)
         size_hint = extract_size_hint(query)
         sku_matches = [m.upper() for m in SKU_PATTERN.findall(query)]
 
@@ -356,28 +400,60 @@ class LiveStockBandingService:
         raw_catalog = live_items if live_items is not None else self._snapshot_items
         catalog = [it for it in raw_catalog if not str(it.get("sku_code", "")).startswith("DEMO ")]
 
+        norm_tokens = [SYNONYM_MAP.get(w, w) for w in norm_q.split() if len(w) >= 2]
+        token_set = set(norm_tokens)
+
+        # Cek apakah pengguna menanyakan barang rohani non-patung/salib (mis. rosario, alkitab, kasula)
+        non_sculpture_hits = token_set.intersection(NON_SCULPTURE_ITEMS)
+        if non_sculpture_hits and not token_set.intersection({"salib", "benedict", "lilin"}):
+            wa_text = (
+                f"Halo {settings.company_whatsapp_label}, saya ingin bertanya mengenai ketersediaan produk di Maltajaya."
+            )
+            return {
+                "source_mode": source_mode,
+                "query_mode": "non_sculpture_item",
+                "overview_lines": [],
+                "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
+                "requested_qty": requested_qty,
+                "exact_match_found": False,
+                "matched_items": [],
+                "grouped_model_lines": [],
+                "whatsapp_handoff_url": build_whatsapp_handoff_url(settings.company_whatsapp_number, wa_text),
+            }
+
         catalog_vocab = self._extract_catalog_vocabulary(catalog)
+        category_filters = [w for w in norm_tokens if w in GENERIC_CATEGORY_WORDS]
+        if "jalan salib" in norm_q and "salib" in category_filters:
+            category_filters = [c for c in category_filters if c != "salib"]
+        matched_vocab_tokens = [w for w in norm_tokens if w in catalog_vocab and not w.isdigit()]
 
-        normalized_tokens = [
-            SYNONYM_MAP.get(w, w)
-            for w in re.sub(r"[^a-zA-Z0-9\s-]", " ", query.lower()).split()
-            if len(w) >= 3 and not w.isdigit()
-        ]
-        category_filters = [w for w in normalized_tokens if w in GENERIC_CATEGORY_WORDS]
-        matched_vocab_tokens = [w for w in normalized_tokens if w in catalog_vocab]
-        unknown_non_conv_tokens = [
-            w
-            for w in normalized_tokens
-            if w not in catalog_vocab
-            and w not in GENERIC_CATEGORY_WORDS
-            and w not in GENERIC_MATERIAL_WORDS
-            and w not in CONVERSATIONAL_WORDS
-        ]
+        # Deteksi bila pelanggan menyebut tokoh/kayu spesifik yang memang belum ada di stok (mis. "santo lukas")
+        unstocked_entity = self._detect_explicit_unstocked_entity(norm_q, catalog_vocab)
+        only_honorific = set(matched_vocab_tokens).issubset({"santo", "santa", "bunda"})
 
-        wants_only_ready = any(w in query.lower() for w in ("ready", "tersedia", "siap kirim"))
+        if unstocked_entity and (not matched_vocab_tokens or only_honorific) and not sku_matches:
+            wa_text = (
+                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan pesanan cetak / custom untuk "
+                f"{query.strip()[:100]}."
+            )
+            return {
+                "source_mode": source_mode,
+                "query_mode": "unstocked_specific",
+                "unstocked_entity": unstocked_entity,
+                "overview_lines": [],
+                "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
+                "requested_qty": requested_qty,
+                "exact_match_found": False,
+                "matched_items": [],
+                "grouped_model_lines": [],
+                "whatsapp_handoff_url": build_whatsapp_handoff_url(settings.company_whatsapp_number, wa_text),
+            }
 
-        # 1. Pertanyaan gambaran umum katalog ("ada patung apa aja sekarang yang ready?", "ada salib apa aja?")
-        if not matched_vocab_tokens and not sku_matches and not size_hint and not unknown_non_conv_tokens:
+        wants_only_ready = any(w in norm_q for w in ("ready", "tersedia", "siap kirim"))
+
+        # Jika tidak ada entitas spesifik katalog yang disebut (terlepas dari partikel 'sih', 'kok', 'skrg', dll.)
+        # -> selalu tampilkan rangkuman lengkap lini katalog pabrik!
+        if not matched_vocab_tokens and not sku_matches and not size_hint:
             cat_subset = [
                 it
                 for it in catalog
@@ -398,8 +474,6 @@ class LiveStockBandingService:
                 "source_mode": source_mode,
                 "query_mode": "broad_overview",
                 "target_category": target_cat,
-                "total_active_skus_in_category": len(cat_subset),
-                "ready_skus_in_category": sum(1 for it in cat_subset if int(it.get("current_stock") or 0) > 0),
                 "overview_lines": overview_lines,
                 "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
                 "requested_qty": requested_qty,
@@ -409,30 +483,12 @@ class LiveStockBandingService:
                 "whatsapp_handoff_url": build_whatsapp_handoff_url(settings.company_whatsapp_number, wa_text),
             }
 
-        # 2. Jika ada kata tokoh/entitas asing yang tidak ada di katalog sama sekali (mis. "patung santo lukas")
-        only_honorific_matched = set(matched_vocab_tokens).issubset({"santo", "santa", "bunda"})
-        if unknown_non_conv_tokens and (not matched_vocab_tokens or only_honorific_matched) and not sku_matches:
-            wa_text = (
-                f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan apakah bisa memesan cetak "
-                f"produk: {query.strip()[:100]}."
-            )
-            return {
-                "source_mode": source_mode,
-                "query_mode": "unstocked_specific",
-                "target_category": category_filters[0] if category_filters else "produk",
-                "overview_lines": [],
-                "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
-                "requested_qty": requested_qty,
-                "exact_match_found": False,
-                "matched_items": [],
-                "grouped_model_lines": [],
-                "whatsapp_handoff_url": build_whatsapp_handoff_url(settings.company_whatsapp_number, wa_text),
-            }
-
-        # 3. Pencarian lini/tokoh/ukuran spesifik (mis. "ada patung yesus apa aja", "patung maria lourdes 60 cm")
+        # Pencarian lini/tokoh/ukuran spesifik
         scored: List[Tuple[float, Dict[str, Any]]] = []
-        # Kata seperti 'santo'/'santa' bersifat gelar bila diikuti nama spesifik ('santo antonius')
-        non_title_vocab = [t for t in matched_vocab_tokens if t not in {"santo", "santa"}]
+        if "bunda maria" in norm_q:
+            non_title_vocab = [t for t in matched_vocab_tokens if t not in {"santo", "santa"}]
+        else:
+            non_title_vocab = [t for t in matched_vocab_tokens if t not in {"santo", "santa", "bunda"}]
         effective_vocab = non_title_vocab if non_title_vocab else matched_vocab_tokens
 
         for item in catalog:
@@ -459,27 +515,20 @@ class LiveStockBandingService:
 
             for tok in effective_vocab:
                 if tok in haystack_words or tok in haystack_raw:
-                    # Beri bobot lebih tinggi jika cocok di nama produk langsung (bukan hanya nama lini)
-                    if tok in name.lower():
-                        score += 5.0
-                    else:
-                        score += 2.5
+                    score += 5.0 if tok in name.lower() else 2.5
                     matched_count += 1
 
             if size_hint:
                 if size_hint.lower() == size.lower():
-                    score += 4.0
+                    score += 4.5
                     if not effective_vocab and not sku_matches:
                         matched_count += 1
-                elif effective_vocab and len(effective_vocab) >= 1 and requested_qty is not None:
-                    # Jika bertanya ketersediaan kuantitas untuk ukuran spesifik (mis. 60 cm ready 5 buah), utamakan ukuran tersebut
+                elif effective_vocab and requested_qty is not None:
                     score -= 1.5
 
             if matched_count > 0 and score > 0:
-                # Jika banyak token spesifik disebut (mis. 'maria lourdes'), wajib cocok seluruh token inti jika ada yang cocok penuh
                 scored.append((matched_count * 10.0 + score, item))
 
-        # Bila ada item yang cocok dengan SEMUA effective_vocab, saring hanya yang cocok penuh agar presisi tinggi
         if effective_vocab and len(effective_vocab) >= 2:
             full_matches = [
                 pair for pair in scored if pair[0] >= (len(effective_vocab) * 10.0)
@@ -487,18 +536,24 @@ class LiveStockBandingService:
             if full_matches:
                 scored = full_matches
 
-        # Bila pengguna menyebut ukuran spesifik & kuantitas (mis. "Maria 60 cm 5 buah") dan ukuran itu ada, saring ukuran tsb
-        if size_hint and requested_qty is not None:
+        if size_hint:
             exact_size_matches = [
-                pair for pair in scored if str(pair[1].get("size_label", "")).lower() == size_hint.lower()
+                pair
+                for pair in scored
+                if str(pair[1].get("size_label", "")).lower() == size_hint.lower()
             ]
             if exact_size_matches:
                 scored = exact_size_matches
+            elif effective_vocab:
+                # Ukuran spesifik yang ditanyakan tidak ready di gudang (mis. "Patung Yesus 150 cm ready?"),
+                # tandai agar asisten menjelaskan ukuran yang ready + opsi cetak/custom ukuran tersebut
+                pass
 
         scored.sort(key=lambda pair: pair[0], reverse=True)
         selected = [it for _, it in scored[:max_results]]
 
         banded_items = []
+        exact_size_hit = False
         for it in selected:
             qty_raw = int(it.get("current_stock") or 0)
             st_status = it.get("stock_status")
@@ -510,6 +565,8 @@ class LiveStockBandingService:
             name_clean = str(it.get("name", ""))
             var_clean = str(it.get("variant_label") or "-")
             size_clean = str(it.get("size_label") or "-")
+            if size_hint and size_clean.lower() == size_hint.lower():
+                exact_size_hit = True
             banded_items.append(
                 {
                     "sku_code": str(it.get("sku_code", "")),
@@ -522,13 +579,18 @@ class LiveStockBandingService:
                 }
             )
 
-        grouped_lines = build_grouped_model_lines(banded_items)
+        grouped_lines = build_grouped_model_lines(
+            banded_items,
+            show_explicit_availability=(requested_qty is not None),
+        )
         if banded_items:
             lead_item = banded_items[0]
+            size_note = f" ukuran {size_hint}" if (size_hint and not exact_size_hit) else ""
             qty_part = f" sebanyak {requested_qty} buah" if requested_qty else ""
+            target_desc = f"{lead_item['name']}{size_note}" if size_note else lead_item["display_label"]
             wa_text = (
                 f"Halo {settings.company_whatsapp_label}, saya ingin menanyakan harga dan pemesanan "
-                f"{lead_item['display_label']}{qty_part}."
+                f"{target_desc}{qty_part}."
             )
         else:
             wa_text = (
@@ -539,6 +601,8 @@ class LiveStockBandingService:
         return {
             "source_mode": source_mode,
             "query_mode": "specific_search",
+            "requested_size_hint": size_hint,
+            "exact_size_hit": exact_size_hit,
             "overview_lines": [],
             "is_synthetic_catalog": (source_mode == "catalog_snapshot" and self._snapshot_is_synthetic),
             "requested_qty": requested_qty,
