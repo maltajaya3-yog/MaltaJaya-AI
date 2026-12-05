@@ -136,8 +136,8 @@
       "refused_out_of_context": false,
       "detected_intent": "info_pengiriman_prosedur",
       "routed_to": "rag_knowledge_base",
-      "has_whatsapp_handoff": true,
-      "response_preview": "Berdasarkan SOP Internal (Standar Keamanan Packing Pengiriman Luar Kota & Luar Pulau): Mengingat karakteristik patung fiberglass dan salib kayu yang membutuhkan perlindungan ekstra"
+      "has_whatsapp_handoff": false,
+      "response_preview": "Mengingat karakteristik patung fiberglass dan salib kayu yang membutuhkan perlindungan ekstra dari guncangan selama perjalanan darat maupun laut:\n1. Setiap unit dibungkus plastik p"
     }
   ]
 }

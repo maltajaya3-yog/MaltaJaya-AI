@@ -12,7 +12,7 @@ from app.rag.models import (
     RagSourceItem,
 )
 from app.rag.nlp_models import PartnerNLPService
-from app.rag.rag_engine import InternalRAGService
+from app.rag.rag_engine import InternalRAGService, strip_markdown_formatting
 from app.rag.stock_connector import (
     LiveStockBandingService,
     build_whatsapp_handoff_url,
@@ -93,7 +93,7 @@ class PartnerAssistantOrchestrator:
                         max_output_tokens=280,
                     ),
                 )
-                gen_text = (resp.text or "").strip()
+                gen_text = strip_markdown_formatting(resp.text or "")
                 if gen_text:
                     return gen_text, "gemini_stock_rag", False
             except Exception as exc:
@@ -221,11 +221,9 @@ class PartnerAssistantOrchestrator:
             )
 
         # 4. Pertanyaan Pengiriman, Packing Peti Kayu, Estimasi PO, & Prosedur Umum -> FAISS RAG
+        #    Jawaban ditampilkan utuh tanpa memotong kalimat dan tanpa memunculkan tombol WA konversi
+        #    kecuali pengguna memang menanyakan cara pemesanan/nota.
         rag_res = self.rag_service.answer_question(clean_q, settings=settings, top_k=3)
-        wa_general = build_whatsapp_handoff_url(
-            settings.company_whatsapp_number,
-            f"Halo {settings.company_whatsapp_label}, saya ingin berkonsultasi mengenai produk dan pengiriman Maltajaya.",
-        )
         return AssistantQueryResult(
             query=clean_q,
             refused_out_of_context=False,
@@ -235,6 +233,6 @@ class PartnerAssistantOrchestrator:
             answer=str(rag_res["answer"]),
             provider=str(rag_res["provider"]),
             is_fallback=bool(rag_res["is_fallback"]),
-            whatsapp_handoff_url=wa_general,
+            whatsapp_handoff_url=None,
             sources=[RagSourceItem(**s) for s in rag_res["sources"]],
         )

@@ -1,6 +1,7 @@
 import json
 import logging
 from pathlib import Path
+import re
 from typing import Any, Dict, List, Optional, Tuple
 
 import faiss
@@ -18,14 +19,23 @@ from app.ml.text_utils import IndonesianTextNormalizer
 
 logger = logging.getLogger(__name__)
 
-RAG_SYSTEM_INSTRUCTION = """Anda adalah Asisten SOP Operasional Internal UMKM Kerajinan Maltajaya.
-Jawab pertanyaan staf atau pimpinan HANYA berdasarkan potongan dokumen panduan resmi yang diberikan di bawah.
+RAG_SYSTEM_INSTRUCTION = """Anda adalah Asisten Informasi Produk & Pengiriman UMKM Kerajinan Maltajaya di Bantul.
+Jawab pertanyaan mitra atau calon pembeli HANYA berdasarkan potongan dokumen panduan resmi yang diberikan di bawah.
 
 Aturan wajib:
-1. Gunakan Bahasa Indonesia yang jelas, sopan, dan praktis (maksimal 130 kata).
-2. Jangan pernah menambahkan aturan di luar konteks dokumen rujukan.
-3. Jika langkah kerja berurutan, tuliskan secara ringkas dan mudah diikuti staf non-teknis.
+1. Gunakan Bahasa Indonesia yang jelas, sopan, utuh sampai kalimat terakhir (jangan pernah memotong poin), dan mudah dibaca.
+2. JANGAN gunakan karakter format Markdown seperti tanda bintang (** atau *), pagar (#), maupun backtick (`); tulis dalam teks bersih dengan baris baru untuk poin bernomor.
+3. Jangan pernah menambahkan aturan di luar konteks dokumen rujukan.
 """
+
+
+def strip_markdown_formatting(text: str) -> str:
+    """Bersihkan simbol Markdown (**, *, `, #) agar tampil rapi di chat web dan Telegram."""
+    cleaned = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    cleaned = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"\1", cleaned)
+    cleaned = re.sub(r"`([^`]+)`", r"\1", cleaned)
+    cleaned = re.sub(r"(?m)^\s*#{1,6}\s*", "", cleaned)
+    return cleaned.strip()
 
 
 def chunk_markdown_documents(kb_dir: Path = KNOWLEDGE_BASE_DIR) -> List[Dict[str, str]]:
@@ -190,14 +200,30 @@ class InternalRAGService:
     @staticmethod
     def _extractive_fallback_answer(hits: List[Dict[str, Any]]) -> str:
         if not hits:
-            return "Belum ditemukan bagian panduan internal yang sesuai untuk pertanyaan tersebut."
+            return "Belum ditemukan informasi panduan yang sesuai untuk pertanyaan tersebut."
         best = hits[0]
-        lines = [ln.strip() for ln in best["content"].splitlines() if ln.strip()]
-        title = lines[0] if lines else best["section_title"]
-        body = " ".join(lines[1:]) if len(lines) > 1 else best["content"]
-        if len(body) > 520:
-            body = body[:517].rsplit(" ", 1)[0] + "..."
-        return f"Berdasarkan SOP Internal ({title}): {body}"
+        raw_lines = [
+            strip_markdown_formatting(ln).strip()
+            for ln in best["content"].splitlines()
+            if ln.strip()
+        ]
+        if not raw_lines:
+            return strip_markdown_formatting(best["content"])
+
+        sec_title = strip_markdown_formatting(best.get("section_title", "")).strip()
+        # Jika baris pertama di content sama persis dengan section_title, hindari pengulangan judul
+        body_lines = (
+            raw_lines[1:]
+            if len(raw_lines) > 1 and raw_lines[0].lower() == sec_title.lower()
+            else raw_lines
+        )
+        formatted_lines: List[str] = []
+        for ln in body_lines:
+            if ln.startswith("- "):
+                formatted_lines.append(f"  • {ln[2:].strip()}")
+            else:
+                formatted_lines.append(ln)
+        return "\n".join(formatted_lines)
 
     def answer_question(
         self, query: str, settings: Settings, top_k: int = 3
@@ -210,8 +236,8 @@ class InternalRAGService:
         api_key = settings.gemini_api_key.strip()
         if api_key and hits:
             prompt = (
-                f"Dokumen Rujukan SOP Internal Maltajaya:\n{context_block}\n\n"
-                f"Pertanyaan Staf: {query}\nJawaban:"
+                f"Dokumen Rujukan Resmi Maltajaya:\n{context_block}\n\n"
+                f"Pertanyaan: {query}\nJawaban:"
             )
             try:
                 timeout_ms = int(settings.gemini_timeout_seconds * 1000)
@@ -225,10 +251,10 @@ class InternalRAGService:
                     config=types.GenerateContentConfig(
                         system_instruction=RAG_SYSTEM_INSTRUCTION,
                         temperature=0.15,
-                        max_output_tokens=380,
+                        max_output_tokens=900,
                     ),
                 )
-                answer_text = (resp.text or "").strip()
+                answer_text = strip_markdown_formatting(resp.text or "")
                 if answer_text:
                     return {
                         "answer": answer_text,

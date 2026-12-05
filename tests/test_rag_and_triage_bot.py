@@ -78,7 +78,7 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
     assert len(stock_res.matched_products) >= 1
     assert "450.000" not in stock_res.answer
 
-    # 2. Prosedur pengiriman peti kayu via FAISS RAG
+    # 2. Prosedur pengiriman peti kayu via FAISS RAG: utuh sampai titik akhir, bebas '**', tanpa tombol WA
     rag_res = orch.handle_query(
         "Bagaimana standar packing peti kayu untuk pengiriman patung ke luar pulau?",
         settings=cfg,
@@ -86,6 +86,10 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
     assert rag_res.refused_out_of_context is False
     assert rag_res.routed_to == "rag_knowledge_base"
     assert len(rag_res.sources) >= 1
+    assert "**" not in rag_res.answer
+    assert not rag_res.answer.endswith("...")
+    assert "08.00" in rag_res.answer
+    assert rag_res.whatsapp_handoff_url is None
 
     # 3. Guardrail menolak pertanyaan luar konteks usaha
     ooc_res = orch.handle_query(
