@@ -46,11 +46,43 @@ class PartnerAssistantOrchestrator:
     def _format_stock_response(
         self,
         query: str,
-        matched: List[dict],
-        exact_match_found: bool,
+        stock_info: dict,
         rag_hits: List[dict],
         settings: Settings,
     ) -> tuple[str, str, bool]:
+        q_mode = stock_info.get("query_mode", "specific_search")
+        matched: List[dict] = stock_info.get("matched_items", [])
+        exact_match_found = bool(stock_info.get("exact_match_found", True))
+
+        if q_mode == "broad_overview":
+            overview_lines: List[str] = stock_info.get("overview_lines", [])
+            target_cat = stock_info.get("target_category", "patung dan salib")
+            overview_block = "\n".join(overview_lines)
+            if target_cat == "patung":
+                scale_note = (
+                    "Selain stok siap kirim di atas, Maltajaya memproduksi lebih dari 1.700 variasi patung "
+                    "(ukuran 4 cm hingga 300 cm, pilihan warna klasik, putih, ivory, mutiara, hingga batik tulis) "
+                    "yang dapat dipesan cetak."
+                )
+            elif target_cat == "salib":
+                scale_note = (
+                    "Selain stok siap kirim di atas, tersedia lebih dari 1.100 variasi salib dinding dan salib meja "
+                    "(ukuran 15 cm hingga 250 cm berbahan kayu jati, sono, dan kayu hitam)."
+                )
+            else:
+                scale_note = (
+                    "Selain stok siap kirim di atas, katalog Maltajaya mencakup lebih dari 2.800 variasi ukuran "
+                    "dan warna patung maupun salib yang dapat dipesan cetak."
+                )
+
+            overview_text = (
+                f"Koleksi {target_cat} siap kirim di gudang Maltajaya saat ini dikelompokkan dalam lini berikut:\n"
+                f"{overview_block}\n\n"
+                f"{scale_note}\n\n"
+                f"Ketik nama tokoh atau seri beserta ukuran yang Anda cari untuk cek detailnya, atau tekan tombol WhatsApp di bawah untuk pemesanan."
+            )
+            return overview_text, "live_stock_overview", False
+
         if not matched and not exact_match_found:
             no_match_text = (
                 "Saat ini barang tersebut sedang belum tersedia di stok siap kirim, "
@@ -59,16 +91,22 @@ class PartnerAssistantOrchestrator:
             )
             return no_match_text, "live_stock_deterministic", False
 
-        lines = []
-        for m in matched:
-            label = m.get("display_label") or f"{m['name']} ({m['variant_label']}, {m['size_label']})"
-            if m.get("availability_band") == "pre_order":
-                lines.append(f"• {label} — Pesanan Cetak")
-            elif m.get("availability_band") == "limited_stock":
-                lines.append(f"• {label} — Stok Terbatas")
-            else:
-                lines.append(f"• {label}")
-        stock_block = "\n".join(lines)
+        grouped_lines: List[str] = stock_info.get("grouped_model_lines") or []
+        if not grouped_lines:
+            for m in matched:
+                label = m.get("display_label") or f"{m['name']} ({m['variant_label']}, {m['size_label']})"
+                grouped_lines.append(f"• {label}")
+        stock_block = "\n".join(grouped_lines)
+
+        req_qty = stock_info.get("requested_qty")
+        if req_qty and len(matched) == 1:
+            m0 = matched[0]
+            single_text = (
+                f"Status ketersediaan produk:\n"
+                f"• {m0['display_label']} — {m0['availability_text']}\n\n"
+                f"Untuk informasi harga, ongkos kirim, dan pembuatan nota pesanan, silakan hubungi {settings.company_whatsapp_label} melalui tombol di bawah."
+            )
+            return single_text, "live_stock_deterministic", False
 
         api_key = settings.gemini_api_key.strip()
         if api_key and matched:
@@ -90,7 +128,7 @@ class PartnerAssistantOrchestrator:
                     config=types.GenerateContentConfig(
                         system_instruction=STOCK_CONCIERGE_SYSTEM_PROMPT,
                         temperature=0.2,
-                        max_output_tokens=280,
+                        max_output_tokens=360,
                     ),
                 )
                 gen_text = strip_markdown_formatting(resp.text or "")
@@ -100,9 +138,9 @@ class PartnerAssistantOrchestrator:
                 logger.warning("Gemini stock synthesis fallback triggered: %s", exc)
 
         det_text = (
-            "Berikut koleksi yang tersedia saat ini:\n"
+            "Berikut koleksi yang sesuai di katalog Maltajaya:\n"
             f"{stock_block}\n\n"
-            f"Untuk informasi harga, ongkos kirim, dan pemesanan nota, silakan hubungi {settings.company_whatsapp_label} melalui tombol di bawah."
+            f"Tersedia pula pilihan ukuran dan warna lainnya melalui pesanan cetak. Silakan tekan tombol WhatsApp di bawah untuk informasi harga dan pemesanan bersama {settings.company_whatsapp_label}."
         )
         return det_text, "live_stock_deterministic", False
 
@@ -161,12 +199,11 @@ class PartnerAssistantOrchestrator:
 
         # 2. Cek Ketersediaan Produk & Stok -> Live Stock Banding + FAISS RAG
         if intent == "tanya_produk_stok":
-            stock_info = self.stock_service.search_availability(clean_q, settings=settings, max_results=5)
+            stock_info = self.stock_service.search_availability(clean_q, settings=settings, max_results=12)
             rag_hits = self.rag_service.retrieve(clean_q, settings=settings, top_k=2)
             ans_text, prov, is_fb = self._format_stock_response(
                 query=clean_q,
-                matched=stock_info["matched_items"],
-                exact_match_found=bool(stock_info.get("exact_match_found", True)),
+                stock_info=stock_info,
                 rag_hits=rag_hits,
                 settings=settings,
             )
@@ -200,7 +237,7 @@ class PartnerAssistantOrchestrator:
 
             # Jika penanya menanyakan cara/prosedur memesan secara umum tanpa menyebut produk spesifik
             is_how_to_order = any(w in clean_q.lower() for w in ("bagaimana", "gimana", "cara", "prosedur", "langkah"))
-            if is_how_to_order and (not exact_found or len(matched) > 1):
+            if is_how_to_order:
                 answer_text = (
                     "Cara pemesanan produk di Maltajaya:\n"
                     "1. Sampaikan nama patung atau salib beserta ukuran dan jumlah yang dibutuhkan.\n"

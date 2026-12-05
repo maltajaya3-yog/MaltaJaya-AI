@@ -49,22 +49,43 @@ def test_nlp_sentiment_and_assistant_rag_stock_banding_guardrail():
         stock_service=stock_svc,
     )
 
-    # 1. Cek stok spesifik ("ada patung yesus apa aja") hanya mengembalikan produk Yesus,
-    #    format bersih tanpa kode SKU [P-xxx], tanpa URL wa.me mentah di dalam teks jawaban
+    # 1. Cek stok spesifik ("ada patung yesus apa aja") mengelompokkan seluruh model Yesus tanpa narik Maria/Yosef
     yesus_res = orch.handle_query(
         "ada patung yesus apa aja",
         settings=cfg,
     )
     assert yesus_res.refused_out_of_context is False
     assert yesus_res.routed_to == "live_stock_and_rag"
-    assert len(yesus_res.matched_products) == 1
-    assert "Patung Hati Kudus Yesus (Fiberglass, 40 cm)" in yesus_res.answer
+    assert len(yesus_res.matched_products) >= 4
+    assert "Patung Hati Kudus Yesus" in yesus_res.answer
+    assert "Patung Yesus Kerahiman Ilahi" in yesus_res.answer
     assert "Bunda Maria" not in yesus_res.answer
     assert "Santo Yosef" not in yesus_res.answer
     assert "[P-" not in yesus_res.answer
     assert "https://wa.me/" not in yesus_res.answer
     assert yesus_res.whatsapp_handoff_url is not None
-    assert "https://wa.me/6281234567890" in yesus_res.whatsapp_handoff_url
+
+    # 1b. Pertanyaan gambaran umum ("ada patung apa aja sekarang yang ready?") merangkum seluruh lini pabrik
+    overview_res = orch.handle_query(
+        "ada patung apa aja sekarang yang ready?",
+        settings=cfg,
+    )
+    assert overview_res.routed_to == "live_stock_and_rag"
+    assert overview_res.provider == "live_stock_overview"
+    assert "Patung Bunda Maria:" in overview_res.answer
+    assert "Patung Maria Lourdes:" in overview_res.answer
+    assert "Patung Yesus:" in overview_res.answer
+    assert "Patung Keluarga Kudus:" in overview_res.answer
+    assert "Patung Santo & Santa:" in overview_res.answer
+    assert "1.700 variasi patung" in overview_res.answer
+
+    # 1c. Tokoh spesifik yang belum ada di stok siap kirim ("ada patung santo lukas?") diarahkan ke pesanan cetak
+    unstocked_res = orch.handle_query(
+        "ada patung santo lukas?",
+        settings=cfg,
+    )
+    assert "pesanan cetak" in unstocked_res.answer
+    assert "Santo Yosef" not in unstocked_res.answer
 
     stock_res = orch.handle_query(
         "Apakah Patung Bunda Maria 60 cm ready stok untuk 6 unit?",

@@ -110,7 +110,7 @@
       "detected_intent": "tanya_produk_stok",
       "routed_to": "live_stock_and_rag",
       "has_whatsapp_handoff": true,
-      "response_preview": "Berikut koleksi yang tersedia saat ini:\n• Patung Bunda Maria (Fiberglass, 60 cm)\n• Patung Bunda Maria (Fiberglass, 30 cm)\n• Patung Bunda Maria Fatima (Fiberglass, 100 cm) — Stok Te"
+      "response_preview": "Status ketersediaan produk:\n• Patung Bunda Maria (Fiberglass Klasik, 60 cm) — Tersedia (6 buah siap)\n\nUntuk informasi harga, ongkos kirim, dan pembuatan nota pesanan, silakan hubun"
     },
     {
       "category": "Pemesanan & Nota",
@@ -119,7 +119,7 @@
       "detected_intent": "pemesanan_nota",
       "routed_to": "whatsapp_order_handoff",
       "has_whatsapp_handoff": true,
-      "response_preview": "Produk yang ditanyakan: Patung Keluarga Kudus (Fiberglass, 30 cm) (Tersedia (10 buah siap)).\n\nUntuk informasi harga, perhitungan ongkos kirim ekspedisi, serta pembuatan nota pesana"
+      "response_preview": "Produk yang ditanyakan: Patung Keluarga Kudus (Fiberglass Warna, 30 cm) (Tersedia (10 buah siap)).\n\nUntuk informasi harga, perhitungan ongkos kirim ekspedisi, serta pembuatan nota "
     },
     {
       "category": "Keluhan Kiriman",
