@@ -81,3 +81,48 @@ def test_receivable_risk_predictor_high_low_and_missing_history():
     )
     assert new_partner["risk_label"] == "rendah"
     assert new_partner["predicted_late"] is False
+
+
+def test_receivable_risk_predictor_validates_anonymized_umkm_ledger_sample():
+    """Validasi terhadap sampel buku kartu piutang 6 bulan (Mei-Nov 2026) mitra UMKM anonim MITRA-TGR-01."""
+    predictor = ReceivableRiskPredictor()
+    assert predictor.load() is True
+    cfg = Settings(GRACE_DAYS=7, RISK_THRESHOLD_MEDIUM=0.40, RISK_THRESHOLD_HIGH=0.65)
+
+    # 1. Posisi tutup buku 13 Nov 2026 (7 bon lunas rata-rata 9,86 hari; deposit lebih bayar Rp10.600 -> saldo utang Rp0)
+    closed_snapshot = predictor.predict_features(
+        customer_ref="MITRA-TGR-01",
+        features={
+            "default_term_days": 30,
+            "current_balance": 0,
+            "total_debit_6m": 22396200,
+            "total_credit_6m": 22406600,
+            "payment_ratio": round(22406600 / 22396200, 4),
+            "avg_days_to_pay": 9.86,
+            "open_bon_count": 0,
+            "days_since_last_payment": 0,
+        },
+        settings=cfg,
+    )
+    assert closed_snapshot["risk_label"] == "rendah"
+    assert closed_snapshot["predicted_late"] is False
+    assert closed_snapshot["risk_score"] < 0.10
+
+    # 2. Posisi H-1 pelunasan (12 Nov 2026, bon 31 Okt sebesar Rp1.299.400 masih berjalan 12 hari dalam termin 30 hari)
+    active_bon_snapshot = predictor.predict_features(
+        customer_ref="MITRA-TGR-01",
+        features={
+            "default_term_days": 30,
+            "current_balance": 1299400,
+            "total_debit_6m": 22396200,
+            "total_credit_6m": 21096600,
+            "payment_ratio": round(21096600 / 22396200, 4),
+            "avg_days_to_pay": 9.33,
+            "open_bon_count": 1,
+            "days_since_last_payment": 12,
+        },
+        settings=cfg,
+    )
+    assert active_bon_snapshot["risk_label"] == "rendah"
+    assert active_bon_snapshot["predicted_late"] is False
+    assert active_bon_snapshot["risk_score"] < 0.15
